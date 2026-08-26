@@ -1,5 +1,6 @@
 {
-  "name": "datawindow-generator",
+  "name": "pb-forge",
+  "description": "PowerBuilder Forge — DataWindow markup generator from column definitions",
   "private": true,
   "version": "1.0.0",
   "type": "module",

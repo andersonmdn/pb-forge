@@ -22,6 +22,15 @@ export default function App() {
     setColumns(recalculate(updated));
   }
 
+  function handleColumnPaste(startIndex: number, field: 'header' | 'maxChars', lines: string[]) {
+    const updated = columns.map((col, i) => {
+      const lineIndex = i - startIndex;
+      if (lineIndex < 0 || lineIndex >= lines.length) return col;
+      return { ...col, [field]: lines[lineIndex] };
+    });
+    setColumns(recalculate(updated));
+  }
+
   return (
     <div className="container">
       <h1>DataWindow Generator</h1>
@@ -36,6 +45,7 @@ export default function App() {
         <StepTwo
           columns={columns}
           onColumnChange={handleColumnChange}
+          onColumnPaste={handleColumnPaste}
           onGenerate={setResult}
         />
       )}
