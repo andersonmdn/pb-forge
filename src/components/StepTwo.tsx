@@ -8,6 +8,13 @@ const ALIGN_OPTS: { value: PBAlignment; title: string }[] = [
   { value: 3, title: 'Justificar' },
 ];
 
+const ALIGN_NAMES: Record<PBAlignment, string> = {
+  0: 'Esquerda',
+  1: 'Direita',
+  2: 'Centro',
+  3: 'Justificado',
+};
+
 function AlignIcon({ value }: { value: PBAlignment }) {
   switch (value) {
     case 0: return (
@@ -41,20 +48,64 @@ function AlignIcon({ value }: { value: PBAlignment }) {
   }
 }
 
-function AlignButtons({ value, onChange }: { value: PBAlignment; onChange: (v: PBAlignment) => void }) {
+function AlignPicker({
+  value,
+  label,
+  onChange,
+}: {
+  value: PBAlignment;
+  label: string;
+  onChange: (v: PBAlignment) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutside(e: MouseEvent) {
+      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
+
   return (
-    <div className="align-btns">
-      {ALIGN_OPTS.map(opt => (
-        <button
-          key={opt.value}
-          type="button"
-          className={`align-btn${value === opt.value ? ' active' : ''}`}
-          title={opt.title}
-          onClick={() => onChange(opt.value)}
-        >
-          <AlignIcon value={opt.value} />
-        </button>
-      ))}
+    <div className="align-picker" ref={containerRef}>
+      <button
+        type="button"
+        className={`align-picker-btn${open ? ' open' : ''}`}
+        title={`${label}: ${ALIGN_NAMES[value]}`}
+        aria-label={`${label}: ${ALIGN_NAMES[value]}. Clique para alterar`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+      >
+        <AlignIcon value={value} />
+      </button>
+      {open && (
+        <div className="align-popover" role="listbox">
+          {ALIGN_OPTS.map(opt => (
+            <button
+              key={opt.value}
+              type="button"
+              role="option"
+              aria-selected={value === opt.value}
+              className={`align-popover-opt${value === opt.value ? ' selected' : ''}`}
+              onClick={() => { onChange(opt.value); setOpen(false); }}
+            >
+              <AlignIcon value={opt.value} />
+              <span>{ALIGN_NAMES[opt.value]}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -189,8 +240,8 @@ export default function StepTwo({
               <th className="text-right col-sep" title="Calculado automaticamente">Width</th>
               <th className="text-right" title="Posição X calculada automaticamente">X</th>
               <th>Valor</th>
-              <th className="col-sep" title="Alinhamento do text( — gerado no markup">H.Align</th>
-              <th title="Alinhamento do column( — gerado no markup">D.Align</th>
+              <th className="col-sep th-align" title="Alinhamento do text( — gerado no markup">H.Align</th>
+              <th className="th-align" title="Alinhamento do column( — gerado no markup">D.Align</th>
               <th className="th-actions"></th>
             </tr>
           </thead>
@@ -240,7 +291,7 @@ export default function StepTwo({
                     type="number"
                     className="input-max"
                     value={col.maxChars}
-                    placeholder="ex: 10"
+                    placeholder="10"
                     min={1}
                     onChange={e => onColumnChange(index, 'maxChars', e.target.value)}
                     onPaste={e => handlePaste(e, index, 'maxChars')}
@@ -258,14 +309,16 @@ export default function StepTwo({
                   />
                 </td>
                 <td className="td-align col-sep">
-                  <AlignButtons
+                  <AlignPicker
                     value={col.textAlignment ?? 2}
+                    label="H.Align"
                     onChange={v => onColumnAlignmentChange(index, 'textAlignment', v)}
                   />
                 </td>
                 <td className="td-align">
-                  <AlignButtons
+                  <AlignPicker
                     value={col.columnAlignment ?? 0}
+                    label="D.Align"
                     onChange={v => onColumnAlignmentChange(index, 'columnAlignment', v)}
                   />
                 </td>

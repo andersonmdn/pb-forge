@@ -216,7 +216,7 @@ textarea:focus {
 }
 
 table {
-  width: 100%;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 13px;
 }
@@ -226,7 +226,7 @@ thead th {
   color: var(--text-muted);
   font-weight: 600;
   text-align: left;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -256,7 +256,7 @@ tbody tr:last-child td {
 }
 
 .td-name {
-  width: 160px;
+  width: 170px;
 }
 
 .td-name code {
@@ -269,7 +269,7 @@ tbody tr:last-child td {
 }
 
 .td-header {
-  min-width: 180px;
+  min-width: 200px;
 }
 
 .td-max {
@@ -297,7 +297,7 @@ tbody tr:hover td.td-calc {
 .input-header,
 .input-max {
   width: 100%;
-  padding: 6px 9px;
+  padding: 8px 10px;
   border: 1px solid var(--input-border);
   border-radius: 4px;
   font-size: 13px;
@@ -334,18 +334,20 @@ tbody tr:hover td.td-calc {
 /* Drag handle */
 .th-drag,
 .td-drag {
-  width: 28px;
-  padding: 0 4px 0 8px !important;
+  width: 36px;
+  text-align: center;
+  padding-left: 8px !important;
+  padding-right: 4px !important;
 }
 
 .drag-handle {
   display: inline-block;
   cursor: grab;
   color: var(--text-muted);
-  font-size: 12px;
-  letter-spacing: -2px;
+  font-size: 13px;
+  letter-spacing: -3px;
   user-select: none;
-  padding: 4px 2px;
+  padding: 6px 4px;
   border-radius: 3px;
   transition: color 0.1s;
 }
@@ -426,12 +428,12 @@ tbody tr:hover td.td-calc {
 
 /* Valor (mock preview) column */
 .td-mock {
-  min-width: 110px;
+  min-width: 140px;
 }
 
 .input-mock {
   width: 100%;
-  padding: 6px 9px;
+  padding: 8px 10px;
   border: 1px solid var(--input-border);
   border-radius: 4px;
   font-size: 13px;
@@ -554,7 +556,7 @@ tfoot td {
 /* Name input (editable) */
 .input-name {
   width: 100%;
-  padding: 6px 9px;
+  padding: 8px 10px;
   border: 1px solid var(--input-border);
   border-radius: 4px;
   font-size: 12px;
@@ -677,7 +679,7 @@ tfoot td {
 /* ── Botões de alinhamento (compartilhado: StepTwo + Preview) ────────────── */
 .align-btns {
   display: flex;
-  gap: 2px;
+  gap: 3px;
 }
 
 .align-btn {
@@ -685,7 +687,7 @@ tfoot td {
   align-items: center;
   justify-content: center;
   width: 26px;
-  height: 24px;
+  height: 26px;
   padding: 0;
   border: 1px solid var(--input-border);
   border-radius: 3px;
@@ -713,11 +715,85 @@ tfoot td {
   border-left: 1px solid var(--border) !important;
 }
 
-/* Célula de alinhamento na tabela StepTwo */
+/* Célula de alinhamento na tabela StepTwo — ícone único com popover */
+.th-align {
+  text-align: center;
+}
+
 .td-align {
+  width: 60px;
+  text-align: center;
   white-space: nowrap;
-  padding: 4px 4px;
   vertical-align: middle;
+}
+
+.align-picker {
+  position: relative;
+  display: inline-flex;
+}
+
+.align-picker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.align-picker-btn:hover,
+.align-picker-btn.open {
+  background: var(--surface2);
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.align-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 200;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 148px;
+}
+
+.align-popover-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s, color 0.1s;
+}
+
+.align-popover-opt:hover {
+  background: var(--btn-secondary-hover);
+}
+
+.align-popover-opt.selected {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 /* Controles de alinhamento regional no Preview */
