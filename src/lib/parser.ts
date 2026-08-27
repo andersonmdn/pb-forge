@@ -16,5 +16,12 @@ export function parseColumns(text: string): Column[] {
     names.push(name);
   }
 
-  return names.map(name => ({ name, header: '', maxChars: '', width: null, x: null }));
+  return names.map(name => ({
+    id: crypto.randomUUID(),
+    name,
+    header: '',
+    maxChars: '',
+    width: null,
+    x: null,
+  }));
 }

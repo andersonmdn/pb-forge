@@ -1,25 +1,47 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { Column } from './types';
 import { recalculate } from './lib/calculator';
+import { generate } from './lib/generator';
+import { saveState, loadState, clearState } from './lib/persistence';
+import Toolbar from './components/Toolbar';
 import StepOne from './components/StepOne';
 import StepTwo from './components/StepTwo';
 import StepThree from './components/StepThree';
+import Preview from './components/Preview';
 import './index.css';
 
 export default function App() {
   const [columns, setColumns] = useState<Column[]>([]);
-  const [result, setResult] = useState('');
+  const [loaded, setLoaded] = useState(false);
+
+  // Carrega estado salvo na primeira renderização
+  useEffect(() => {
+    const saved = loadState();
+    if (saved && saved.length > 0) setColumns(saved);
+    setLoaded(true);
+  }, []);
+
+  // Auto-salva sempre que columns muda (após o carregamento inicial)
+  useEffect(() => {
+    if (!loaded) return;
+    saveState(columns);
+  }, [columns, loaded]);
+
+  // Gera o markup em tempo real; retorna '' se colunas incompletas
+  const result = useMemo(() => {
+    if (columns.length === 0) return '';
+    try { return generate(columns); }
+    catch { return ''; }
+  }, [columns]);
 
   function handleParsed(parsed: Column[]) {
     setColumns(parsed);
-    setResult('');
   }
 
-  function handleColumnChange(index: number, field: 'header' | 'maxChars', value: string) {
-    const updated = columns.map((col, i) =>
-      i === index ? { ...col, [field]: value } : col
-    );
-    setColumns(recalculate(updated));
+  function handleColumnChange(index: number, field: 'name' | 'header' | 'maxChars', value: string) {
+    const updated = columns.map((col, i) => (i === index ? { ...col, [field]: value } : col));
+    // name não afeta width/x, mas recalculate é seguro de chamar
+    setColumns(field === 'name' ? updated : recalculate(updated));
   }
 
   function handleColumnPaste(startIndex: number, field: 'header' | 'maxChars', lines: string[]) {
@@ -31,26 +53,72 @@ export default function App() {
     setColumns(recalculate(updated));
   }
 
+  function handleAddColumn(atIndex: number) {
+    const name = `nova_coluna_${columns.length + 1}`;
+    const newCol: Column = {
+      id: crypto.randomUUID(),
+      name,
+      header: '',
+      maxChars: '',
+      width: null,
+      x: null,
+    };
+    const updated = [...columns.slice(0, atIndex), newCol, ...columns.slice(atIndex)];
+    setColumns(recalculate(updated));
+  }
+
+  function handleRemoveColumn(index: number) {
+    setColumns(recalculate(columns.filter((_, i) => i !== index)));
+  }
+
+  function handleReorder(newColumns: Column[]) {
+    setColumns(recalculate(newColumns));
+  }
+
+  function handleNewProject() {
+    if (columns.length > 0 && !window.confirm('Descartar o projeto atual e começar do zero?')) return;
+    clearState();
+    setColumns([]);
+  }
+
+  function handleImport(imported: Column[]) {
+    setColumns(imported);
+  }
+
+  function handleStepOneParsed(parsed: Column[]) {
+    if (
+      columns.length > 0 &&
+      !window.confirm('Substituir as colunas atuais pelas colunas coladas?')
+    ) return;
+    handleParsed(parsed);
+  }
+
   return (
     <div className="container">
-      <h1>DataWindow Generator</h1>
+      <h1>PB Forge</h1>
       <p className="subtitle">
         Gera automaticamente <code>text(band=header)</code> e{' '}
         <code>column(band=detail)</code> a partir de uma lista de colunas.
       </p>
 
-      <StepOne onParsed={handleParsed} />
+      <Toolbar columns={columns} onNew={handleNewProject} onImport={handleImport} />
+
+      <StepOne onParsed={handleStepOneParsed} />
 
       {columns.length > 0 && (
-        <StepTwo
-          columns={columns}
-          onColumnChange={handleColumnChange}
-          onColumnPaste={handleColumnPaste}
-          onGenerate={setResult}
-        />
+        <>
+          <StepTwo
+            columns={columns}
+            onColumnChange={handleColumnChange}
+            onColumnPaste={handleColumnPaste}
+            onAddColumn={handleAddColumn}
+            onRemoveColumn={handleRemoveColumn}
+            onReorder={handleReorder}
+          />
+          <Preview columns={columns} />
+          <StepThree result={result} />
+        </>
       )}
-
-      {result && <StepThree result={result} />}
     </div>
   );
 }

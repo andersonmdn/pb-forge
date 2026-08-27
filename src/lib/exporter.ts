@@ -1,3 +1,5 @@
+import type { Column } from '../types';
+
 export async function copyToClipboard(text: string): Promise<void> {
   if (navigator.clipboard && window.isSecureContext) {
     await navigator.clipboard.writeText(text);
@@ -23,4 +25,13 @@ export function downloadAsText(text: string, filename: string): void {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+export function exportProject(columns: Column[]): void {
+  const data = {
+    version: 1,
+    columns: columns.map(({ name, header, maxChars }) => ({ name, header, maxChars })),
+  };
+  const json = JSON.stringify(data, null, 2);
+  downloadAsText(json, 'projeto.json');
 }

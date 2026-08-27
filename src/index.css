@@ -309,3 +309,181 @@ tbody tr:last-child td {
   text-align: right;
   font-family: 'Consolas', monospace;
 }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Drag handle */
+.th-drag,
+.td-drag {
+  width: 28px;
+  padding: 0 4px 0 8px !important;
+}
+
+.drag-handle {
+  display: inline-block;
+  cursor: grab;
+  color: var(--text-muted);
+  font-size: 12px;
+  letter-spacing: -2px;
+  user-select: none;
+  padding: 4px 2px;
+  border-radius: 3px;
+  transition: color 0.1s;
+}
+
+.drag-handle:hover {
+  color: var(--accent);
+}
+
+.drag-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: -2px;
+}
+
+/* DnD row states */
+.col-row {
+  transition: opacity 0.15s;
+}
+
+.col-row.dragging {
+  opacity: 0.35;
+}
+
+.col-row.drag-over td {
+  border-top: 2px solid var(--accent);
+}
+
+/* Insert row */
+.insert-row td {
+  padding: 2px 8px !important;
+  border-bottom: none;
+  text-align: center;
+}
+
+.btn-insert {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  padding: 2px 10px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  width: 100%;
+}
+
+.btn-insert:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Delete button */
+.th-del,
+.td-del {
+  width: 36px;
+  padding: 0 8px 0 4px !important;
+  text-align: center;
+}
+
+.btn-delete {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  line-height: 1;
+  transition: color 0.15s, background 0.15s;
+}
+
+.btn-delete:hover {
+  color: var(--error-text);
+  background: var(--error-bg);
+}
+
+/* Name input (editable) */
+.input-name {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  color: var(--code-text);
+  background: var(--input-bg);
+  transition: border-color 0.15s;
+}
+
+.input-name:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.input-name.input-error {
+  border-color: var(--error-text);
+}
+
+/* Preview */
+.preview-card h2 {
+  margin-bottom: 8px;
+}
+
+.preview-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+.preview-table {
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  table-layout: fixed;
+}
+
+.preview-table th,
+.preview-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+}
+
+.preview-table thead th {
+  background: var(--surface2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12px;
+  text-align: left;
+  border-bottom: 2px solid var(--accent);
+}
+
+.preview-table tbody td {
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.preview-table tbody tr:hover td {
+  background: var(--surface2);
+}
+
+.preview-row-alt td {
+  color: color-mix(in srgb, var(--text-muted) 70%, transparent) !important;
+}
