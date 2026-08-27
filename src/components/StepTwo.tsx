@@ -297,8 +297,8 @@ export default function StepTwo({
                     onPaste={e => handlePaste(e, index, 'maxChars')}
                   />
                 </td>
-                <td className="td-calc col-sep">{col.width ?? '—'}</td>
-                <td className="td-calc">{col.x ?? '—'}</td>
+                <td className="td-calc td-width col-sep">{col.width ?? '—'}</td>
+                <td className="td-calc td-x">{col.x ?? '—'}</td>
                 <td className="td-mock">
                   <input
                     type="text"
@@ -308,14 +308,14 @@ export default function StepTwo({
                     onChange={e => onColumnChange(index, 'mockValue', e.target.value)}
                   />
                 </td>
-                <td className="td-align col-sep">
+                <td className="td-align td-halign col-sep">
                   <AlignPicker
                     value={col.textAlignment ?? 2}
                     label="H.Align"
                     onChange={v => onColumnAlignmentChange(index, 'textAlignment', v)}
                   />
                 </td>
-                <td className="td-align">
+                <td className="td-align td-dalign">
                   <AlignPicker
                     value={col.columnAlignment ?? 0}
                     label="D.Align"
