@@ -438,52 +438,103 @@ tbody tr:last-child td {
   border-color: var(--error-text);
 }
 
-/* Preview */
+/* Preview — DataWindow visual */
 .preview-card h2 {
   margin-bottom: 8px;
 }
 
-.preview-scroll {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+/* Outer frame — mimics the PB DataWindow painter chrome (classic Windows inset) */
+.pb-frame {
+  display: flex;
   margin-top: 12px;
-}
-
-.preview-table {
-  border-collapse: collapse;
-  font-size: 12px;
-  font-family: 'Consolas', 'Courier New', monospace;
-  table-layout: fixed;
-}
-
-.preview-table th,
-.preview-table td {
+  border: 2px solid;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-bottom-color: #dfdfdf;
+  border-right-color: #dfdfdf;
+  border-radius: 2px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  background: #c0c0c0;
+}
+
+/* Band label sidebar */
+.pb-labels {
+  flex-shrink: 0;
+  width: 52px;
+  background: #c0c0c0;
+  border-right: 1px solid #808080;
+}
+
+.pb-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 5px;
+  font-family: Tahoma, sans-serif;
+  font-size: 9px;
+  color: #000000;
+  border-bottom: 1px solid #808080;
+  box-sizing: border-box;
+}
+
+/* Scrollable DW canvas */
+.pb-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  background: #c0c0c0;
+}
+
+/* Single band row — positions cells via absolute layout at PBU-derived x */
+.pb-band {
+  position: relative;
+  flex-shrink: 0;
+  /* height set inline from CSS_ROW_HEIGHT * zoom */
+}
+
+/* ─── Base cell ──────────────────────────────────────────────────────────────
+   box-sizing: border-box is CRITICAL: without it, `border` adds to the
+   element's rendered size, causing the cell to overflow its PBU-derived width.
+   With border-box, border is subtracted from the content area, so:
+     rendered outer width == PBU width * scaleX  (exact, no overflow)
+   ─────────────────────────────────────────────────────────────────────────── */
+.pb-cell {
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  /* height set inline from CSS_ROW_HEIGHT * zoom */
+  display: flex;
+  align-items: center;
+  overflow: hidden;
   white-space: nowrap;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
+  font-family: Tahoma, sans-serif;
+  /* font-size set inline from toCssFontSize() — not a fixed CSS value */
+  padding: 0 2px;
 }
 
-.preview-table thead th {
-  background: var(--surface2);
-  color: var(--text);
-  font-weight: 600;
-  font-size: 12px;
-  text-align: left;
-  border-bottom: 2px solid var(--accent);
+/* Header cell — border="6" in PB = 3D Raised
+   Outer highlight: white top+left / dark gray bottom+right
+   Inner bevel via box-shadow so the total visual border appears correct
+   while the CONTENT box remains exactly the PBU-derived dimensions.         */
+.pb-cell-hdr {
+  background: #d4d0c8;
+  color: #000000;
+  justify-content: center; /* alignment="2" = center */
+  border-top:    1px solid #ffffff;
+  border-left:   1px solid #ffffff;
+  border-right:  1px solid #404040;
+  border-bottom: 1px solid #404040;
+  box-shadow: inset 1px 1px 0 #efefef, inset -1px -1px 0 #808080;
 }
 
-.preview-table tbody td {
-  background: var(--surface);
-  color: var(--text-muted);
-}
-
-.preview-table tbody tr:hover td {
-  background: var(--surface2);
-}
-
-.preview-row-alt td {
-  color: color-mix(in srgb, var(--text-muted) 70%, transparent) !important;
+/* Detail cell — border="5" in PB = 3D Lowered / Sunken                     */
+.pb-cell-det {
+  background: #ffffff;
+  color: #000000;
+  justify-content: flex-start; /* alignment="0" = left */
+  border-top:    1px solid #808080;
+  border-left:   1px solid #808080;
+  border-right:  1px solid #dfdfdf;
+  border-bottom: 1px solid #dfdfdf;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #efefef;
 }

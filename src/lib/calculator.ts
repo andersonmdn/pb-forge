@@ -1,7 +1,7 @@
 import type { Column } from '../types';
 
 const X_START = 73;
-const X_GAP = 19;
+const X_GAP = 0;
 const WIDTH_FACTOR = 47;
 
 function calculateWidth(headerText: string, maxChars: number): number {
