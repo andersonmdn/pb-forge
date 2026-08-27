@@ -38,10 +38,10 @@ export default function App() {
     setColumns(parsed);
   }
 
-  function handleColumnChange(index: number, field: 'name' | 'header' | 'maxChars', value: string) {
+  function handleColumnChange(index: number, field: 'name' | 'header' | 'maxChars' | 'mockValue', value: string) {
     const updated = columns.map((col, i) => (i === index ? { ...col, [field]: value } : col));
-    // name não afeta width/x, mas recalculate é seguro de chamar
-    setColumns(field === 'name' ? updated : recalculate(updated));
+    const needsRecalc = field === 'header' || field === 'maxChars';
+    setColumns(needsRecalc ? recalculate(updated) : updated);
   }
 
   function handleColumnPaste(startIndex: number, field: 'header' | 'maxChars', lines: string[]) {
@@ -69,6 +69,13 @@ export default function App() {
 
   function handleRemoveColumn(index: number) {
     setColumns(recalculate(columns.filter((_, i) => i !== index)));
+  }
+
+  function handleDuplicateColumn(index: number) {
+    const src = columns[index];
+    const copy: Column = { ...src, id: crypto.randomUUID(), name: `${src.name}_copia` };
+    const updated = [...columns.slice(0, index + 1), copy, ...columns.slice(index + 1)];
+    setColumns(recalculate(updated));
   }
 
   function handleReorder(newColumns: Column[]) {
@@ -114,6 +121,7 @@ export default function App() {
             onAddColumn={handleAddColumn}
             onRemoveColumn={handleRemoveColumn}
             onReorder={handleReorder}
+            onDuplicateColumn={handleDuplicateColumn}
           />
           <Preview columns={columns} />
           <StepThree result={result} />

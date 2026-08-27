@@ -5,9 +5,11 @@ export interface Column {
   maxChars: string;
   width: number | null;
   x: number | null;
+  /** Valor exibido no Preview. Não é exportado para o markup PB. */
+  mockValue?: string;
 }
 
 export interface ProjectFile {
   version: 1;
-  columns: { name: string; header: string; maxChars: string }[];
+  columns: { name: string; header: string; maxChars: string; mockValue?: string }[];
 }

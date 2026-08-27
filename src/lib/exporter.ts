@@ -30,7 +30,12 @@ export function downloadAsText(text: string, filename: string): void {
 export function exportProject(columns: Column[]): void {
   const data = {
     version: 1,
-    columns: columns.map(({ name, header, maxChars }) => ({ name, header, maxChars })),
+    columns: columns.map(({ name, header, maxChars, mockValue }) => ({
+      name,
+      header,
+      maxChars,
+      ...(mockValue !== undefined ? { mockValue } : {}),
+    })),
   };
   const json = JSON.stringify(data, null, 2);
   downloadAsText(json, 'projeto.json');

@@ -14,6 +14,7 @@ export function readProjectFile(file: File): Promise<Column[]> {
           name: col.name,
           header: col.header,
           maxChars: col.maxChars,
+          mockValue: col.mockValue,
           width: null,
           x: null,
         }));
@@ -60,6 +61,7 @@ function validateProjectFile(value: unknown): ProjectFile {
       name: c['name'] as string,
       header: c['header'] as string,
       maxChars: c['maxChars'] as string,
+      mockValue: typeof c['mockValue'] === 'string' ? c['mockValue'] : undefined,
     };
   });
 

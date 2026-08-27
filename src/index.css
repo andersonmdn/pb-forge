@@ -391,7 +391,7 @@ tbody tr:last-child td {
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
-/* Delete button */
+/* Delete button (legacy — kept for safety) */
 .th-del,
 .td-del {
   width: 36px;
@@ -414,6 +414,133 @@ tbody tr:last-child td {
 .btn-delete:hover {
   color: var(--error-text);
   background: var(--error-bg);
+}
+
+/* Valor (mock preview) column */
+.td-mock {
+  min-width: 130px;
+}
+
+.input-mock {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--input-bg);
+  transition: border-color 0.15s;
+}
+
+.input-mock:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.input-mock::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Actions column — context menu */
+.th-actions,
+.td-actions {
+  width: 36px;
+  padding: 0 8px 0 4px !important;
+  text-align: center;
+  position: relative;
+}
+
+.btn-menu {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.btn-menu:hover {
+  color: var(--accent);
+  background: var(--surface2);
+}
+
+.col-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 100;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  min-width: 160px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.col-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.col-menu button:hover {
+  background: var(--btn-secondary-hover);
+}
+
+.col-menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+.col-menu .menu-item-danger {
+  color: var(--error-text);
+}
+
+.col-menu .menu-item-danger:hover {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+/* Footer add-column button */
+tfoot td {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.btn-add-footer {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  padding: 4px 14px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.btn-add-footer:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 /* Name input (editable) */

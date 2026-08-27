@@ -5,13 +5,19 @@ const STORAGE_KEY = 'pb-forge-state';
 
 interface SavedState {
   version: 1;
-  columns: { id: string; name: string; header: string; maxChars: string }[];
+  columns: { id: string; name: string; header: string; maxChars: string; mockValue?: string }[];
 }
 
 export function saveState(columns: Column[]): void {
   const state: SavedState = {
     version: 1,
-    columns: columns.map(({ id, name, header, maxChars }) => ({ id, name, header, maxChars })),
+    columns: columns.map(({ id, name, header, maxChars, mockValue }) => ({
+      id,
+      name,
+      header,
+      maxChars,
+      ...(mockValue !== undefined ? { mockValue } : {}),
+    })),
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -31,6 +37,7 @@ export function loadState(): Column[] | null {
       name: col.name,
       header: col.header,
       maxChars: col.maxChars,
+      mockValue: col.mockValue,
       width: null,
       x: null,
     }));

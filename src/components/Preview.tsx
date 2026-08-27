@@ -12,8 +12,9 @@ interface Props {
   zoom?: number; // reserved for future zoom control; default 1
 }
 
-// Returns a contextually plausible placeholder value for the column.
+// Returns the mock value for the column: user-defined mockValue takes priority.
 function placeholder(col: Column): string {
+  if (col.mockValue?.trim()) return col.mockValue;
   const n = col.name.toLowerCase();
   const max = Math.min(parseInt(col.maxChars, 10) || 8, 22);
   if (/num|id|cod|seq|matricula|mat/.test(n)) return '12345'.slice(0, max);
