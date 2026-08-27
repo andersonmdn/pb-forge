@@ -186,10 +186,10 @@ export default function StepTwo({
               <th>Name (SQL)</th>
               <th>Header</th>
               <th className="text-right">Máx.</th>
-              <th className="text-right">Width</th>
-              <th className="text-right">X</th>
+              <th className="text-right col-sep" title="Calculado automaticamente">Width</th>
+              <th className="text-right" title="Posição X calculada automaticamente">X</th>
               <th>Valor</th>
-              <th title="Alinhamento do text( — gerado no markup">H.Align</th>
+              <th className="col-sep" title="Alinhamento do text( — gerado no markup">H.Align</th>
               <th title="Alinhamento do column( — gerado no markup">D.Align</th>
               <th className="th-actions"></th>
             </tr>
@@ -246,7 +246,7 @@ export default function StepTwo({
                     onPaste={e => handlePaste(e, index, 'maxChars')}
                   />
                 </td>
-                <td className="td-calc">{col.width ?? '—'}</td>
+                <td className="td-calc col-sep">{col.width ?? '—'}</td>
                 <td className="td-calc">{col.x ?? '—'}</td>
                 <td className="td-mock">
                   <input
@@ -257,7 +257,7 @@ export default function StepTwo({
                     onChange={e => onColumnChange(index, 'mockValue', e.target.value)}
                   />
                 </td>
-                <td className="td-align">
+                <td className="td-align col-sep">
                   <AlignButtons
                     value={col.textAlignment ?? 2}
                     onChange={v => onColumnAlignmentChange(index, 'textAlignment', v)}

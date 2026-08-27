@@ -251,12 +251,12 @@ tbody tr:last-child td {
 
 .td-num {
   color: var(--text-muted);
-  width: 40px;
+  width: 32px;
   text-align: center;
 }
 
 .td-name {
-  width: 180px;
+  width: 160px;
 }
 
 .td-name code {
@@ -269,20 +269,28 @@ tbody tr:last-child td {
 }
 
 .td-header {
-  min-width: 200px;
+  min-width: 180px;
 }
 
 .td-max {
-  width: 130px;
+  width: 72px;
 }
 
 .td-calc {
-  width: 90px;
+  width: 80px;
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   font-family: 'Consolas', monospace;
   font-size: 13px;
+}
+
+td.td-calc {
+  background: color-mix(in srgb, var(--surface2) 70%, transparent);
+}
+
+tbody tr:hover td.td-calc {
+  background: var(--surface2);
 }
 
 /* Table inputs */
@@ -418,7 +426,7 @@ tbody tr:last-child td {
 
 /* Valor (mock preview) column */
 .td-mock {
-  min-width: 130px;
+  min-width: 110px;
 }
 
 .input-mock {
@@ -700,10 +708,15 @@ tfoot td {
   border-color: var(--accent);
 }
 
+/* Column-group separator — left border marks a logical group boundary */
+.col-sep {
+  border-left: 1px solid var(--border) !important;
+}
+
 /* Célula de alinhamento na tabela StepTwo */
 .td-align {
   white-space: nowrap;
-  padding: 4px 6px;
+  padding: 4px 4px;
   vertical-align: middle;
 }
 
