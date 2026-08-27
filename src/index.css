@@ -957,3 +957,83 @@ tfoot td {
 .input-cfg[type=number] {
   -moz-appearance: textfield;
 }
+
+/* ── Preview resize handles ──────────────────────────────────────────────── */
+
+.pb-resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 5px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+}
+
+.pb-resize-handle:hover,
+.pb-resize-active {
+  background: rgba(137, 180, 250, 0.25);
+}
+
+.pb-resize-tooltip {
+  background: var(--surface2);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  z-index: 9999;
+}
+
+.pb-frame-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.pb-cell:hover {
+  outline: 1px solid rgba(137, 180, 250, 0.15);
+  outline-offset: -1px;
+}
+
+/* ── StepTwo custom width indicator ─────────────────────────────────────── */
+
+.width-custom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: 0.85em;
+}
+
+.width-custom-label {
+  font-weight: 500;
+}
+
+.width-reset-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.width-reset-btn:hover {
+  color: var(--accent);
+}
+
+/* ── Version badge ───────────────────────────────────────────────────────── */
+
+.version-badge {
+  position: fixed;
+  bottom: 10px;
+  right: 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 100;
+  user-select: none;
+}

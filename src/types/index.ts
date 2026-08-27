@@ -20,9 +20,20 @@ export interface Column {
   textAlignment?: PBAlignment;
   /** alignment= do column(band=detail). Padrão PB: 0 (Left). */
   columnAlignment?: PBAlignment;
+  /** Modo de largura. undefined tratado como 'auto' para compatibilidade retroativa. */
+  widthMode?: 'auto' | 'custom';
+  /** Largura em PBU definida manualmente. Relevante somente quando widthMode === 'custom'. */
+  customWidth?: number;
 }
 
 export interface ProjectFile {
-  version: 1;
-  columns: { name: string; header: string; maxChars: string; mockValue?: string }[];
+  version: 1 | 2;
+  columns: {
+    name: string;
+    header: string;
+    maxChars: string;
+    mockValue?: string;
+    widthMode?: 'auto' | 'custom';
+    customWidth?: number;
+  }[];
 }

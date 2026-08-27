@@ -119,6 +119,7 @@ interface Props {
   onReorder: (newColumns: Column[]) => void;
   onDuplicateColumn: (index: number) => void;
   onColumnAlignmentChange: (index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) => void;
+  onColumnResetToAuto?: (index: number) => void;
 }
 
 export default function StepTwo({
@@ -130,6 +131,7 @@ export default function StepTwo({
   onReorder,
   onDuplicateColumn,
   onColumnAlignmentChange,
+  onColumnResetToAuto,
 }: Props) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -297,7 +299,20 @@ export default function StepTwo({
                     onPaste={e => handlePaste(e, index, 'maxChars')}
                   />
                 </td>
-                <td className="td-calc td-width col-sep">{col.width ?? '—'}</td>
+                <td className="td-calc td-width col-sep">
+                  {col.widthMode === 'custom' && col.customWidth !== undefined ? (
+                    <span className="width-custom">
+                      <span className="width-custom-label">✦ {col.customWidth}</span>
+                      <button
+                        className="width-reset-btn"
+                        title="Restaurar largura automática"
+                        onClick={() => onColumnResetToAuto?.(index)}
+                      >↺</button>
+                    </span>
+                  ) : (
+                    col.width ?? '—'
+                  )}
+                </td>
                 <td className="td-calc td-x">{col.x ?? '—'}</td>
                 <td className="td-mock">
                   <input
@@ -345,6 +360,14 @@ export default function StepTwo({
                       </button>
                       <button role="menuitem" onClick={() => handleMenuAction('duplicate', index)}>
                         Duplicar
+                      </button>
+                      <div className="col-menu-divider" />
+                      <button
+                        role="menuitem"
+                        disabled={!col.widthMode || col.widthMode === 'auto'}
+                        onClick={() => { onColumnResetToAuto?.(index); setOpenMenuIndex(null); }}
+                      >
+                        Restaurar Width automático
                       </button>
                       <div className="col-menu-divider" />
                       <button

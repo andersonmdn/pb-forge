@@ -19,7 +19,15 @@ export function recalculate(columns: Column[], config: CalculatorConfig = DEFAUL
     const isValid =
       headerText.length > 0 && col.maxChars !== '' && !isNaN(maxCharsNum) && maxCharsNum > 0;
 
-    const width = isValid ? calculateWidth(headerText, maxCharsNum, config.widthFactor) : null;
+    let width: number | null = null;
+    if (isValid) {
+      if (col.widthMode === 'custom' && col.customWidth !== undefined && col.customWidth > 0) {
+        width = col.customWidth;
+      } else {
+        width = calculateWidth(headerText, maxCharsNum, config.widthFactor);
+      }
+    }
+
     const x = isValid ? currentX : null;
 
     if (isValid && width !== null) {

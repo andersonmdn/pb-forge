@@ -29,12 +29,14 @@ export function downloadAsText(text: string, filename: string): void {
 
 export function exportProject(columns: Column[]): void {
   const data = {
-    version: 1,
-    columns: columns.map(({ name, header, maxChars, mockValue }) => ({
+    version: 2,
+    columns: columns.map(({ name, header, maxChars, mockValue, widthMode, customWidth }) => ({
       name,
       header,
       maxChars,
       ...(mockValue !== undefined ? { mockValue } : {}),
+      ...(widthMode !== undefined ? { widthMode } : {}),
+      ...(customWidth !== undefined ? { customWidth } : {}),
     })),
   };
   const json = JSON.stringify(data, null, 2);

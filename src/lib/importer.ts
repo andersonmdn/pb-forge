@@ -15,6 +15,8 @@ export function readProjectFile(file: File): Promise<Column[]> {
           header: col.header,
           maxChars: col.maxChars,
           mockValue: col.mockValue,
+          widthMode: col.widthMode,
+          customWidth: col.customWidth,
           width: null,
           x: null,
         }));
@@ -35,8 +37,8 @@ function validateProjectFile(value: unknown): ProjectFile {
   }
   const obj = value as Record<string, unknown>;
 
-  if (obj['version'] !== 1) {
-    throw new Error(`Versão do arquivo não suportada (versão ${obj['version']}). Esperado: 1.`);
+  if (obj['version'] !== 1 && obj['version'] !== 2) {
+    throw new Error(`Versão do arquivo não suportada (versão ${obj['version']}). Esperado: 1 ou 2.`);
   }
 
   if (!Array.isArray(obj['columns'])) {
@@ -57,13 +59,21 @@ function validateProjectFile(value: unknown): ProjectFile {
     if (typeof c['maxChars'] !== 'string') {
       throw new Error(`Arquivo inválido: coluna ${i + 1} sem maxChars.`);
     }
+    const widthMode = c['widthMode'] === 'auto' || c['widthMode'] === 'custom'
+      ? (c['widthMode'] as 'auto' | 'custom')
+      : undefined;
+    const customWidth = typeof c['customWidth'] === 'number' && c['customWidth'] > 0
+      ? (c['customWidth'] as number)
+      : undefined;
     return {
       name: c['name'] as string,
       header: c['header'] as string,
       maxChars: c['maxChars'] as string,
       mockValue: typeof c['mockValue'] === 'string' ? c['mockValue'] : undefined,
+      widthMode,
+      customWidth,
     };
   });
 
-  return { version: 1, columns };
+  return { version: obj['version'] as 1 | 2, columns };
 }

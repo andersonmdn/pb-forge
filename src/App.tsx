@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { Column, PBAlignment, CalculatorConfig } from './types';
 import { recalculate } from './lib/calculator';
 import { generate } from './lib/generator';
@@ -10,6 +10,7 @@ import StepTwo from './components/StepTwo';
 import StepThree from './components/StepThree';
 import Preview from './components/Preview';
 import SettingsModal from './components/SettingsModal';
+import VersionBadge from './components/VersionBadge';
 import './index.css';
 
 export default function App() {
@@ -17,6 +18,8 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [config, setConfig] = useState<CalculatorConfig>(() => loadConfig());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [undoStack, setUndoStack] = useState<Column[][]>([]);
+  const [redoStack, setRedoStack] = useState<Column[][]>([]);
 
   // Carrega estado salvo na primeira renderização, recalculando com config do usuário
   useEffect(() => {
@@ -111,6 +114,63 @@ export default function App() {
     setColumns(imported);
   }
 
+  function handleColumnResizeStart() {
+    setUndoStack(prev => [...prev, columns]);
+    setRedoStack([]);
+  }
+
+  function handleColumnWidthChange(colId: string, newWidthPBU: number) {
+    setColumns(prev => {
+      const updated = prev.map(col =>
+        col.id === colId
+          ? { ...col, widthMode: 'custom' as const, customWidth: newWidthPBU }
+          : col
+      );
+      return recalculate(updated, config);
+    });
+  }
+
+  function handleColumnResetToAuto(colId: string) {
+    setUndoStack(prev => [...prev, columns]);
+    setRedoStack([]);
+    setColumns(prev => {
+      const updated = prev.map(col =>
+        col.id === colId
+          ? { ...col, widthMode: 'auto' as const, customWidth: undefined }
+          : col
+      );
+      return recalculate(updated, config);
+    });
+  }
+
+  function handleUndo() {
+    if (undoStack.length === 0) return;
+    setRedoStack(prev => [columns, ...prev]);
+    setColumns(undoStack[undoStack.length - 1]);
+    setUndoStack(prev => prev.slice(0, -1));
+  }
+
+  function handleRedo() {
+    if (redoStack.length === 0) return;
+    setUndoStack(prev => [...prev, columns]);
+    setColumns(redoStack[0]);
+    setRedoStack(prev => prev.slice(1));
+  }
+
+  const handleUndoRef = useRef(handleUndo);
+  handleUndoRef.current = handleUndo;
+  const handleRedoRef = useRef(handleRedo);
+  handleRedoRef.current = handleRedo;
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.ctrlKey && e.key === 'z' && !e.shiftKey) { e.preventDefault(); handleUndoRef.current(); }
+      if (e.ctrlKey && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); handleRedoRef.current(); }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   function handleStepOneParsed(parsed: Column[]) {
     if (
       columns.length > 0 &&
@@ -154,11 +214,18 @@ export default function App() {
             onReorder={handleReorder}
             onDuplicateColumn={handleDuplicateColumn}
             onColumnAlignmentChange={handleColumnAlignmentChange}
+            onColumnResetToAuto={(index) => handleColumnResetToAuto(columns[index].id)}
           />
-          <Preview columns={columns} />
+          <Preview
+            columns={columns}
+            onColumnResizeStart={handleColumnResizeStart}
+            onColumnWidthChange={handleColumnWidthChange}
+            onColumnResetToAuto={handleColumnResetToAuto}
+          />
           <StepThree result={result} />
         </>
       )}
+      <VersionBadge />
     </div>
   );
 }

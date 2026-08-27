@@ -13,13 +13,15 @@ interface SavedState {
     mockValue?: string;
     textAlignment?: PBAlignment;
     columnAlignment?: PBAlignment;
+    widthMode?: 'auto' | 'custom';
+    customWidth?: number;
   }[];
 }
 
 export function saveState(columns: Column[]): void {
   const state: SavedState = {
     version: 1,
-    columns: columns.map(({ id, name, header, maxChars, mockValue, textAlignment, columnAlignment }) => ({
+    columns: columns.map(({ id, name, header, maxChars, mockValue, textAlignment, columnAlignment, widthMode, customWidth }) => ({
       id,
       name,
       header,
@@ -27,6 +29,8 @@ export function saveState(columns: Column[]): void {
       ...(mockValue !== undefined ? { mockValue } : {}),
       ...(textAlignment !== undefined ? { textAlignment } : {}),
       ...(columnAlignment !== undefined ? { columnAlignment } : {}),
+      ...(widthMode !== undefined ? { widthMode } : {}),
+      ...(customWidth !== undefined ? { customWidth } : {}),
     })),
   };
   try {
@@ -50,6 +54,8 @@ export function loadState(): Column[] | null {
       mockValue: col.mockValue,
       textAlignment: col.textAlignment,
       columnAlignment: col.columnAlignment,
+      widthMode: col.widthMode,
+      customWidth: col.customWidth,
       width: null,
       x: null,
     }));

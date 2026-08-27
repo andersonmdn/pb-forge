@@ -38,11 +38,18 @@ export const DW_FONT_LF_HEIGHT = -10; // Windows LOGFONT lfHeight (negative = fa
 export const CSS_ROW_HEIGHT: number = DW_OBJ_HEIGHT * DW_SCALE_Y;  // ≈ 20.5 px
 export const CSS_OBJ_Y: number      = DW_OBJ_Y      * DW_SCALE_Y;  // ≈ 2.6  px
 
+// --- Minimum column width (1 char × widthFactor) ----------------------------
+export const DW_MIN_COLUMN_WIDTH = 47;
+
 // --- Spatial conversion (no Math.round — CSS supports sub-pixel values) ------
 export function toCssX(pbX: number): number      { return pbX * DW_SCALE_X; }
 export function toCssY(pbY: number): number      { return pbY * DW_SCALE_Y; }
 export function toCssWidth(pbW: number): number  { return pbW * DW_SCALE_X; }
 export function toCssHeight(pbH: number): number { return pbH * DW_SCALE_Y; }
+
+// --- Inverse conversion (CSS px → PBU, for resize interaction) ---------------
+export function fromCssX(cssX: number): number     { return cssX / DW_SCALE_X; }
+export function fromCssWidth(cssW: number): number { return cssW / DW_SCALE_X; }
 
 // --- Font size conversion ----------------------------------------------------
 // Windows LOGFONT lfHeight < 0 means character face height in logical pixels.
