@@ -1,5 +1,63 @@
 import { useState, useRef, useEffect } from 'react';
-import type { Column } from '../types';
+import type { Column, PBAlignment } from '../types';
+
+const ALIGN_OPTS: { value: PBAlignment; title: string }[] = [
+  { value: 0, title: 'Alinhar à esquerda' },
+  { value: 2, title: 'Centralizar' },
+  { value: 1, title: 'Alinhar à direita' },
+  { value: 3, title: 'Justificar' },
+];
+
+function AlignIcon({ value }: { value: PBAlignment }) {
+  switch (value) {
+    case 0: return (
+      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
+        <rect x="0" y="4" width="8"  height="2" fill="currentColor"/>
+        <rect x="0" y="8" width="11" height="2" fill="currentColor"/>
+      </svg>
+    );
+    case 1: return (
+      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
+        <rect x="6" y="4" width="8"  height="2" fill="currentColor"/>
+        <rect x="3" y="8" width="11" height="2" fill="currentColor"/>
+      </svg>
+    );
+    case 2: return (
+      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
+        <rect x="3" y="4" width="8"  height="2" fill="currentColor"/>
+        <rect x="1" y="8" width="12" height="2" fill="currentColor"/>
+      </svg>
+    );
+    case 3: return (
+      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
+        <rect x="0" y="4" width="14" height="2" fill="currentColor"/>
+        <rect x="0" y="8" width="14" height="2" fill="currentColor"/>
+      </svg>
+    );
+  }
+}
+
+function AlignButtons({ value, onChange }: { value: PBAlignment; onChange: (v: PBAlignment) => void }) {
+  return (
+    <div className="align-btns">
+      {ALIGN_OPTS.map(opt => (
+        <button
+          key={opt.value}
+          type="button"
+          className={`align-btn${value === opt.value ? ' active' : ''}`}
+          title={opt.title}
+          onClick={() => onChange(opt.value)}
+        >
+          <AlignIcon value={opt.value} />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 interface Props {
   columns: Column[];
@@ -9,6 +67,7 @@ interface Props {
   onRemoveColumn: (index: number) => void;
   onReorder: (newColumns: Column[]) => void;
   onDuplicateColumn: (index: number) => void;
+  onColumnAlignmentChange: (index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) => void;
 }
 
 export default function StepTwo({
@@ -19,6 +78,7 @@ export default function StepTwo({
   onRemoveColumn,
   onReorder,
   onDuplicateColumn,
+  onColumnAlignmentChange,
 }: Props) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -129,6 +189,8 @@ export default function StepTwo({
               <th className="text-right">Width</th>
               <th className="text-right">X</th>
               <th>Valor</th>
+              <th title="Alinhamento do text( — gerado no markup">H.Align</th>
+              <th title="Alinhamento do column( — gerado no markup">D.Align</th>
               <th className="th-actions"></th>
             </tr>
           </thead>
@@ -195,6 +257,18 @@ export default function StepTwo({
                     onChange={e => onColumnChange(index, 'mockValue', e.target.value)}
                   />
                 </td>
+                <td className="td-align">
+                  <AlignButtons
+                    value={col.textAlignment ?? 2}
+                    onChange={v => onColumnAlignmentChange(index, 'textAlignment', v)}
+                  />
+                </td>
+                <td className="td-align">
+                  <AlignButtons
+                    value={col.columnAlignment ?? 0}
+                    onChange={v => onColumnAlignmentChange(index, 'columnAlignment', v)}
+                  />
+                </td>
                 <td className="td-actions">
                   <button
                     className="btn-menu"
@@ -235,7 +309,7 @@ export default function StepTwo({
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={9}>
+              <td colSpan={11}>
                 <button className="btn-add-footer" onClick={() => onAddColumn(columns.length)}>
                   ⊕ Adicionar coluna
                 </button>

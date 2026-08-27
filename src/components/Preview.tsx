@@ -1,18 +1,24 @@
-import type { Column } from '../types';
+import type { Column, PBAlignment } from '../types';
 import {
   toCssX,
   toCssWidth,
   CSS_ROW_HEIGHT,
   DW_FONT_LF_HEIGHT,
+  DW_SCALE_X,
   toCssFontSize,
 } from '../lib/dw-coords';
 
 interface Props {
   columns: Column[];
-  zoom?: number; // reserved for future zoom control; default 1
+  zoom?: number;
 }
 
-// Returns the mock value for the column: user-defined mockValue takes priority.
+function alignToJustify(a: PBAlignment): string {
+  if (a === 1) return 'flex-end';
+  if (a === 2) return 'center';
+  return 'flex-start'; // 0=Left, 3=Justify (justify sem efeito real em flex single-line)
+}
+
 function placeholder(col: Column): string {
   if (col.mockValue?.trim()) return col.mockValue;
   const n = col.name.toLowerCase();
@@ -38,13 +44,11 @@ export default function Preview({ columns, zoom = 1 }: Props) {
     );
   }
 
-  // Canvas width = right edge of last column (no Math.round — CSS handles sub-px).
   const last = valid[valid.length - 1];
   const canvasWidth = toCssX(last.x! + last.width!) * zoom;
   const rowH = CSS_ROW_HEIGHT * zoom;
-  const fontSize = toCssFontSize(DW_FONT_LF_HEIGHT); // absolute, not zoomed
+  const fontSize = toCssFontSize(DW_FONT_LF_HEIGHT);
 
-  // Renders one horizontal band (header or detail).
   function Band({ type, rowIndex }: { type: 'header' | 'detail'; rowIndex?: number }) {
     const isHeader = type === 'header';
     return (
@@ -52,11 +56,15 @@ export default function Preview({ columns, zoom = 1 }: Props) {
         {valid.map(col => {
           const left  = toCssX(col.x!) * zoom;
           const width = toCssWidth(col.width!) * zoom;
+          const alignment = isHeader
+            ? (col.textAlignment ?? 2)
+            : (col.columnAlignment ?? 0);
+          const justifyContent = alignToJustify(alignment);
           return (
             <div
               key={col.id + (rowIndex ?? '')}
               className={isHeader ? 'pb-cell pb-cell-hdr' : 'pb-cell pb-cell-det'}
-              style={{ left, width, height: rowH, fontSize }}
+              style={{ left, width, height: rowH, fontSize, justifyContent }}
               title={isHeader ? col.header : placeholder(col)}
             >
               {isHeader ? col.header : placeholder(col)}
@@ -78,11 +86,10 @@ export default function Preview({ columns, zoom = 1 }: Props) {
       <h2>Preview</h2>
       <p className="hint">
         Simulação visual do DataWindow. Posições e larguras proporcionais às coordenadas
-        calculadas (escala {(100 * 0.32 * zoom).toFixed(0)}%).
+        calculadas (escala {(100 * DW_SCALE_X * zoom).toFixed(0)}%).
       </p>
 
       <div className="pb-frame">
-        {/* Band label sidebar — estilo PB DataWindow painter */}
         <div className="pb-labels">
           {bands.map(({ label }, i) => (
             <div key={i} className="pb-label" style={{ height: rowH }}>
@@ -91,7 +98,6 @@ export default function Preview({ columns, zoom = 1 }: Props) {
           ))}
         </div>
 
-        {/* Scrollable DataWindow canvas */}
         <div className="pb-scroll">
           {bands.map(({ type }, i) => (
             <Band key={i} type={type} rowIndex={i} />

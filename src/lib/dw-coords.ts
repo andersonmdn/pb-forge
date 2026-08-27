@@ -20,8 +20,8 @@
 // --- Spatial scale factors (PBU → CSS px) ------------------------------------
 // Values chosen so that a 64-PBU tall row maps to ≈ 20 px (comfortable preview)
 // and a WIDTH_FACTOR=47 column maps to ≈ 15 px per char.
-export const DW_SCALE_X = 0.32; // horizontal: x, width
-export const DW_SCALE_Y = 0.32; // vertical:   y, height
+export const DW_SCALE_X = 0.207; // horizontal: x, width  (calibrado: ~35% menor que 0.32)
+export const DW_SCALE_Y = 0.32;  // vertical:   y, height
 
 // --- PB generator constants (single source of truth) -------------------------
 // These mirror the hardcoded values emitted by generator.ts so dw-coords is

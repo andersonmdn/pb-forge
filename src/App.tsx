@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import type { Column } from './types';
+import type { Column, PBAlignment } from './types';
 import { recalculate } from './lib/calculator';
 import { generate } from './lib/generator';
 import { saveState, loadState, clearState } from './lib/persistence';
@@ -78,6 +78,10 @@ export default function App() {
     setColumns(recalculate(updated));
   }
 
+  function handleColumnAlignmentChange(index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
+    setColumns(columns.map((col, i) => (i === index ? { ...col, [field]: value } : col)));
+  }
+
   function handleReorder(newColumns: Column[]) {
     setColumns(recalculate(newColumns));
   }
@@ -122,6 +126,7 @@ export default function App() {
             onRemoveColumn={handleRemoveColumn}
             onReorder={handleReorder}
             onDuplicateColumn={handleDuplicateColumn}
+            onColumnAlignmentChange={handleColumnAlignmentChange}
           />
           <Preview columns={columns} />
           <StepThree result={result} />
