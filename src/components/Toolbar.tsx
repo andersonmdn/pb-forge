@@ -7,9 +7,10 @@ interface Props {
   columns: Column[];
   onNew: () => void;
   onImport: (columns: Column[]) => void;
+  onOpenSettings: () => void;
 }
 
-export default function Toolbar({ columns, onNew, onImport }: Props) {
+export default function Toolbar({ columns, onNew, onImport, onOpenSettings }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleImportClick() {
@@ -48,6 +49,14 @@ export default function Toolbar({ columns, onNew, onImport }: Props) {
         disabled={columns.length === 0}
       >
         Exportar
+      </button>
+      <button
+        className="btn btn-secondary toolbar-settings"
+        onClick={onOpenSettings}
+        title="Configurações de cálculo"
+        aria-label="Configurações de cálculo"
+      >
+        ⚙
       </button>
       <input
         ref={fileInputRef}

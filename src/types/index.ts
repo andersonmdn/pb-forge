@@ -1,6 +1,12 @@
 /** 0=Left 1=Right 2=Center 3=Justify — mapeamento exato do PowerBuilder */
 export type PBAlignment = 0 | 1 | 2 | 3;
 
+export interface CalculatorConfig {
+  xStart: number;
+  widthFactor: number;
+  xGap: number;
+}
+
 export interface Column {
   id: string;
   name: string;

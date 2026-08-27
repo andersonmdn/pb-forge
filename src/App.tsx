@@ -1,24 +1,29 @@
 import { useState, useEffect, useMemo } from 'react';
-import type { Column, PBAlignment } from './types';
+import type { Column, PBAlignment, CalculatorConfig } from './types';
 import { recalculate } from './lib/calculator';
 import { generate } from './lib/generator';
 import { saveState, loadState, clearState } from './lib/persistence';
+import { saveConfig, loadConfig } from './lib/config';
 import Toolbar from './components/Toolbar';
 import StepOne from './components/StepOne';
 import StepTwo from './components/StepTwo';
 import StepThree from './components/StepThree';
 import Preview from './components/Preview';
+import SettingsModal from './components/SettingsModal';
 import './index.css';
 
 export default function App() {
   const [columns, setColumns] = useState<Column[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [config, setConfig] = useState<CalculatorConfig>(() => loadConfig());
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Carrega estado salvo na primeira renderização
+  // Carrega estado salvo na primeira renderização, recalculando com config do usuário
   useEffect(() => {
     const saved = loadState();
-    if (saved && saved.length > 0) setColumns(saved);
+    if (saved && saved.length > 0) setColumns(recalculate(saved, config));
     setLoaded(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-salva sempre que columns muda (após o carregamento inicial)
@@ -26,6 +31,11 @@ export default function App() {
     if (!loaded) return;
     saveState(columns);
   }, [columns, loaded]);
+
+  // Auto-salva config sempre que muda
+  useEffect(() => {
+    saveConfig(config);
+  }, [config]);
 
   // Gera o markup em tempo real; retorna '' se colunas incompletas
   const result = useMemo(() => {
@@ -38,10 +48,15 @@ export default function App() {
     setColumns(parsed);
   }
 
+  function handleSaveConfig(newConfig: CalculatorConfig) {
+    setConfig(newConfig);
+    setColumns(prev => recalculate(prev, newConfig));
+  }
+
   function handleColumnChange(index: number, field: 'name' | 'header' | 'maxChars' | 'mockValue', value: string) {
     const updated = columns.map((col, i) => (i === index ? { ...col, [field]: value } : col));
     const needsRecalc = field === 'header' || field === 'maxChars';
-    setColumns(needsRecalc ? recalculate(updated) : updated);
+    setColumns(needsRecalc ? recalculate(updated, config) : updated);
   }
 
   function handleColumnPaste(startIndex: number, field: 'header' | 'maxChars', lines: string[]) {
@@ -50,7 +65,7 @@ export default function App() {
       if (lineIndex < 0 || lineIndex >= lines.length) return col;
       return { ...col, [field]: lines[lineIndex] };
     });
-    setColumns(recalculate(updated));
+    setColumns(recalculate(updated, config));
   }
 
   function handleAddColumn(atIndex: number) {
@@ -64,18 +79,18 @@ export default function App() {
       x: null,
     };
     const updated = [...columns.slice(0, atIndex), newCol, ...columns.slice(atIndex)];
-    setColumns(recalculate(updated));
+    setColumns(recalculate(updated, config));
   }
 
   function handleRemoveColumn(index: number) {
-    setColumns(recalculate(columns.filter((_, i) => i !== index)));
+    setColumns(recalculate(columns.filter((_, i) => i !== index), config));
   }
 
   function handleDuplicateColumn(index: number) {
     const src = columns[index];
     const copy: Column = { ...src, id: crypto.randomUUID(), name: `${src.name}_copia` };
     const updated = [...columns.slice(0, index + 1), copy, ...columns.slice(index + 1)];
-    setColumns(recalculate(updated));
+    setColumns(recalculate(updated, config));
   }
 
   function handleColumnAlignmentChange(index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
@@ -83,7 +98,7 @@ export default function App() {
   }
 
   function handleReorder(newColumns: Column[]) {
-    setColumns(recalculate(newColumns));
+    setColumns(recalculate(newColumns, config));
   }
 
   function handleNewProject() {
@@ -112,7 +127,19 @@ export default function App() {
         <code>column(band=detail)</code> a partir de uma lista de colunas.
       </p>
 
-      <Toolbar columns={columns} onNew={handleNewProject} onImport={handleImport} />
+      <Toolbar
+        columns={columns}
+        onNew={handleNewProject}
+        onImport={handleImport}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+      <SettingsModal
+        key={settingsOpen ? 'open' : 'closed'}
+        open={settingsOpen}
+        config={config}
+        onSave={handleSaveConfig}
+        onClose={() => setSettingsOpen(false)}
+      />
 
       <StepOne onParsed={handleStepOneParsed} />
 
