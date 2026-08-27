@@ -1,22 +1,32 @@
-import type { Column } from '../types';
+import type { Column, PBAlignment } from '../types';
 import { recalculate } from './calculator';
 
 const STORAGE_KEY = 'pb-forge-state';
 
 interface SavedState {
   version: 1;
-  columns: { id: string; name: string; header: string; maxChars: string; mockValue?: string }[];
+  columns: {
+    id: string;
+    name: string;
+    header: string;
+    maxChars: string;
+    mockValue?: string;
+    textAlignment?: PBAlignment;
+    columnAlignment?: PBAlignment;
+  }[];
 }
 
 export function saveState(columns: Column[]): void {
   const state: SavedState = {
     version: 1,
-    columns: columns.map(({ id, name, header, maxChars, mockValue }) => ({
+    columns: columns.map(({ id, name, header, maxChars, mockValue, textAlignment, columnAlignment }) => ({
       id,
       name,
       header,
       maxChars,
       ...(mockValue !== undefined ? { mockValue } : {}),
+      ...(textAlignment !== undefined ? { textAlignment } : {}),
+      ...(columnAlignment !== undefined ? { columnAlignment } : {}),
     })),
   };
   try {
@@ -38,6 +48,8 @@ export function loadState(): Column[] | null {
       header: col.header,
       maxChars: col.maxChars,
       mockValue: col.mockValue,
+      textAlignment: col.textAlignment,
+      columnAlignment: col.columnAlignment,
       width: null,
       x: null,
     }));
