@@ -16,22 +16,28 @@ export function recalculate(columns: Column[], config: CalculatorConfig = DEFAUL
   return columns.map(col => {
     const headerText = col.header || '';
     const maxCharsNum = parseInt(col.maxChars, 10);
+    const isCustomMode = col.widthMode === 'custom';
+    const hasCustomGeometry = isCustomMode && col.customWidth !== undefined && col.customWidth > 0;
+
+    // Coluna com geometria custom explícita é válida mesmo sem header/maxChars
     const isValid =
-      headerText.length > 0 && col.maxChars !== '' && !isNaN(maxCharsNum) && maxCharsNum > 0;
+      hasCustomGeometry ||
+      (headerText.length > 0 && col.maxChars !== '' && !isNaN(maxCharsNum) && maxCharsNum > 0);
 
     let width: number | null = null;
     if (isValid) {
-      if (col.widthMode === 'custom' && col.customWidth !== undefined && col.customWidth > 0) {
-        width = col.customWidth;
+      if (hasCustomGeometry) {
+        width = col.customWidth!;
       } else {
         width = calculateWidth(headerText, maxCharsNum, config.widthFactor);
       }
     }
 
-    const x = isValid ? currentX : null;
+    const hasCustomX = isCustomMode && col.customX !== undefined && col.customX >= 0;
+    const x = isValid ? (hasCustomX ? col.customX! : currentX) : null;
 
     if (isValid && width !== null) {
-      currentX = currentX + width + config.xGap;
+      currentX = hasCustomX ? col.customX! + width + config.xGap : currentX + width + config.xGap;
     }
 
     return { ...col, width, x };

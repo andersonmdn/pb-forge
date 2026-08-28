@@ -131,6 +131,15 @@ function processChunk(
   }
 }
 
+export function parseText(
+  text: string,
+  fileName: string,
+  onObject: (obj: ParsedObject) => void,
+): void {
+  const st = newParserState();
+  processChunk(text, st, fileName, onObject);
+}
+
 export async function parseFile(
   file: File,
   onObject: (obj: ParsedObject) => void,

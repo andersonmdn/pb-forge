@@ -15,13 +15,14 @@ interface SavedState {
     columnAlignment?: PBAlignment;
     widthMode?: 'auto' | 'custom';
     customWidth?: number;
+    customX?: number;
   }[];
 }
 
 export function saveState(columns: Column[]): void {
   const state: SavedState = {
     version: 1,
-    columns: columns.map(({ id, name, header, maxChars, mockValue, textAlignment, columnAlignment, widthMode, customWidth }) => ({
+    columns: columns.map(({ id, name, header, maxChars, mockValue, textAlignment, columnAlignment, widthMode, customWidth, customX }) => ({
       id,
       name,
       header,
@@ -31,6 +32,7 @@ export function saveState(columns: Column[]): void {
       ...(columnAlignment !== undefined ? { columnAlignment } : {}),
       ...(widthMode !== undefined ? { widthMode } : {}),
       ...(customWidth !== undefined ? { customWidth } : {}),
+      ...(customX !== undefined ? { customX } : {}),
     })),
   };
   try {
@@ -56,6 +58,7 @@ export function loadState(): Column[] | null {
       columnAlignment: col.columnAlignment,
       widthMode: col.widthMode,
       customWidth: col.customWidth,
+      customX: col.customX,
       width: null,
       x: null,
     }));

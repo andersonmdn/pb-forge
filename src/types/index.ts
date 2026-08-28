@@ -24,6 +24,22 @@ export interface Column {
   widthMode?: 'auto' | 'custom';
   /** Largura em PBU definida manualmente. Relevante somente quando widthMode === 'custom'. */
   customWidth?: number;
+  /** Posição X em PBU definida manualmente. Relevante somente quando widthMode === 'custom'. */
+  customX?: number;
+}
+
+export interface ImportSummary {
+  totalColumns: number;
+  totalHeaders: number;
+  totalAssociated: number;
+  columnsWithoutHeader: number;
+  headersWithoutColumn: number;
+  maxStrategy: 'empty' | 'calculated';
+}
+
+export interface ImportResult {
+  columns: Column[];
+  summary: ImportSummary;
 }
 
 export interface ProjectFile {
@@ -35,5 +51,6 @@ export interface ProjectFile {
     mockValue?: string;
     widthMode?: 'auto' | 'custom';
     customWidth?: number;
+    customX?: number;
   }[];
 }

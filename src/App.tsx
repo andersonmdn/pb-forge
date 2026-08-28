@@ -52,7 +52,7 @@ export default function App() {
   }, [columns]);
 
   function handleParsed(parsed: Column[]) {
-    setColumns(parsed);
+    setColumns(recalculate(parsed, config));
   }
 
   function handleSaveConfig(newConfig: CalculatorConfig) {

@@ -17,6 +17,7 @@ export function readProjectFile(file: File): Promise<Column[]> {
           mockValue: col.mockValue,
           widthMode: col.widthMode,
           customWidth: col.customWidth,
+          customX: col.customX,
           width: null,
           x: null,
         }));
@@ -65,6 +66,9 @@ function validateProjectFile(value: unknown): ProjectFile {
     const customWidth = typeof c['customWidth'] === 'number' && c['customWidth'] > 0
       ? (c['customWidth'] as number)
       : undefined;
+    const customX = typeof c['customX'] === 'number' && c['customX'] >= 0
+      ? (c['customX'] as number)
+      : undefined;
     return {
       name: c['name'] as string,
       header: c['header'] as string,
@@ -72,6 +76,7 @@ function validateProjectFile(value: unknown): ProjectFile {
       mockValue: typeof c['mockValue'] === 'string' ? c['mockValue'] : undefined,
       widthMode,
       customWidth,
+      customX,
     };
   });
 
