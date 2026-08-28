@@ -1,7 +1,7 @@
-import type { Column, ProjectFile } from '../types';
+import type { Column, ColumnGroup, ProjectFile, PBAlignment } from '../types';
 import { recalculate } from './calculator';
 
-export function readProjectFile(file: File): Promise<Column[]> {
+export function readProjectFile(file: File): Promise<{ columns: Column[]; groups: ColumnGroup[] }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
@@ -9,19 +9,39 @@ export function readProjectFile(file: File): Promise<Column[]> {
       try {
         const raw = JSON.parse(reader.result as string) as unknown;
         const validated = validateProjectFile(raw);
-        const columns: Column[] = validated.columns.map(col => ({
-          id: crypto.randomUUID(),
-          name: col.name,
-          header: col.header,
-          maxChars: col.maxChars,
-          mockValue: col.mockValue,
-          widthMode: col.widthMode,
-          customWidth: col.customWidth,
-          customX: col.customX,
-          width: null,
-          x: null,
-        }));
-        resolve(recalculate(columns));
+
+        // Mapeia name → novo UUID para re-associar grupos
+        const nameToNewId = new Map<string, string>();
+        const columns: Column[] = validated.columns.map(col => {
+          const id = crypto.randomUUID();
+          nameToNewId.set(col.name, id);
+          return {
+            id,
+            name: col.name,
+            header: col.header,
+            maxChars: col.maxChars,
+            mockValue: col.mockValue,
+            widthMode: col.widthMode,
+            customWidth: col.customWidth,
+            customX: col.customX,
+            width: null,
+            x: null,
+          };
+        });
+
+        const groups: ColumnGroup[] = (validated.groups ?? [])
+          .map(g => ({
+            id: g.id,
+            title: g.title,
+            // columnIds no arquivo = names; converte para os novos UUIDs
+            columnIds: g.columnIds
+              .filter(name => nameToNewId.has(name))
+              .map(name => nameToNewId.get(name)!),
+            alignment: (g.alignment ?? 2) as PBAlignment,
+          }))
+          .filter(g => g.columnIds.length > 0);
+
+        resolve({ columns: recalculate(columns), groups });
       } catch (err) {
         reject(err instanceof Error ? err : new Error('Arquivo inválido.'));
       }
@@ -38,8 +58,8 @@ function validateProjectFile(value: unknown): ProjectFile {
   }
   const obj = value as Record<string, unknown>;
 
-  if (obj['version'] !== 1 && obj['version'] !== 2) {
-    throw new Error(`Versão do arquivo não suportada (versão ${obj['version']}). Esperado: 1 ou 2.`);
+  if (obj['version'] !== 1 && obj['version'] !== 2 && obj['version'] !== 3) {
+    throw new Error(`Versão do arquivo não suportada (versão ${obj['version']}). Esperado: 1, 2 ou 3.`);
   }
 
   if (!Array.isArray(obj['columns'])) {
@@ -80,5 +100,26 @@ function validateProjectFile(value: unknown): ProjectFile {
     };
   });
 
-  return { version: obj['version'] as 1 | 2, columns };
+  // Valida e extrai grupos (apenas em version 3)
+  let groups: ProjectFile['groups'];
+  if (obj['version'] === 3 && Array.isArray(obj['groups'])) {
+    groups = (obj['groups'] as unknown[]).map((g, i) => {
+      if (typeof g !== 'object' || g === null) {
+        throw new Error(`Arquivo inválido: grupo ${i + 1} com formato inesperado.`);
+      }
+      const gr = g as Record<string, unknown>;
+      if (typeof gr['id'] !== 'string') throw new Error(`Arquivo inválido: grupo ${i + 1} sem id.`);
+      if (typeof gr['title'] !== 'string') throw new Error(`Arquivo inválido: grupo ${i + 1} sem title.`);
+      if (!Array.isArray(gr['columnIds'])) throw new Error(`Arquivo inválido: grupo ${i + 1} sem columnIds.`);
+      const alignment = typeof gr['alignment'] === 'number' ? (gr['alignment'] as PBAlignment) : undefined;
+      return {
+        id: gr['id'] as string,
+        title: gr['title'] as string,
+        columnIds: (gr['columnIds'] as unknown[]).filter(id => typeof id === 'string') as string[],
+        alignment,
+      };
+    });
+  }
+
+  return { version: obj['version'] as 1 | 2 | 3, columns, groups };
 }

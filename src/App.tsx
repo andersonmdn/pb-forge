@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import type { Column, PBAlignment, CalculatorConfig } from './types';
+import type { Column, ColumnGroup, PBAlignment, CalculatorConfig } from './types';
 import { recalculate, recalculateXPositions } from './lib/calculator';
 import { generate } from './lib/generator';
 import { saveState, loadState, clearState } from './lib/persistence';
@@ -16,28 +16,37 @@ import './index.css';
 
 type ActiveView = 'forge' | 'analyzer';
 
+interface AppSnapshot {
+  columns: Column[];
+  groups: ColumnGroup[];
+}
+
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('forge');
   const [columns, setColumns] = useState<Column[]>([]);
+  const [groups, setGroups] = useState<ColumnGroup[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [config, setConfig] = useState<CalculatorConfig>(() => loadConfig());
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [undoStack, setUndoStack] = useState<Column[][]>([]);
-  const [redoStack, setRedoStack] = useState<Column[][]>([]);
+  const [undoStack, setUndoStack] = useState<AppSnapshot[]>([]);
+  const [redoStack, setRedoStack] = useState<AppSnapshot[]>([]);
 
   // Carrega estado salvo na primeira renderização, recalculando com config do usuário
   useEffect(() => {
     const saved = loadState();
-    if (saved && saved.length > 0) setColumns(recalculate(saved, config));
+    if (saved) {
+      if (saved.columns.length > 0) setColumns(recalculate(saved.columns, config));
+      setGroups(saved.groups);
+    }
     setLoaded(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-salva sempre que columns muda (após o carregamento inicial)
+  // Auto-salva sempre que columns ou groups mudam (após o carregamento inicial)
   useEffect(() => {
     if (!loaded) return;
-    saveState(columns);
-  }, [columns, loaded]);
+    saveState(columns, groups);
+  }, [columns, groups, loaded]);
 
   // Auto-salva config sempre que muda
   useEffect(() => {
@@ -47,9 +56,15 @@ export default function App() {
   // Gera o markup em tempo real; retorna '' se colunas incompletas
   const result = useMemo(() => {
     if (columns.length === 0) return '';
-    try { return generate(columns); }
+    try { return generate(columns, groups); }
     catch { return ''; }
-  }, [columns]);
+  }, [columns, groups]);
+
+  // Empurra snapshot para o undo stack antes de qualquer operação reversível
+  function pushSnapshot() {
+    setUndoStack(prev => [...prev, { columns, groups }]);
+    setRedoStack([]);
+  }
 
   function handleParsed(parsed: Column[]) {
     setColumns(recalculate(parsed, config));
@@ -90,6 +105,13 @@ export default function App() {
   }
 
   function handleRemoveColumn(index: number) {
+    const removedId = columns[index].id;
+    // Remove silenciosamente da associação de grupos
+    setGroups(prev =>
+      prev
+        .map(g => ({ ...g, columnIds: g.columnIds.filter(id => id !== removedId) }))
+        .filter(g => g.columnIds.length > 0)
+    );
     setColumns(recalculate(columns.filter((_, i) => i !== index), config));
   }
 
@@ -101,14 +123,12 @@ export default function App() {
   }
 
   function handleColumnAlignmentChange(index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
-    setUndoStack(prev => [...prev, columns]);
-    setRedoStack([]);
+    pushSnapshot();
     setColumns(columns.map((col, i) => (i === index ? { ...col, [field]: value } : col)));
   }
 
   function handleColumnAlignmentChangeById(colId: string, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
-    setUndoStack(prev => [...prev, columns]);
-    setRedoStack([]);
+    pushSnapshot();
     setColumns(prev => prev.map(col => col.id === colId ? { ...col, [field]: value } : col));
   }
 
@@ -120,15 +140,16 @@ export default function App() {
     if (columns.length > 0 && !window.confirm('Descartar o projeto atual e começar do zero?')) return;
     clearState();
     setColumns([]);
+    setGroups([]);
   }
 
-  function handleImport(imported: Column[]) {
-    setColumns(imported);
+  function handleImport({ columns: importedCols, groups: importedGroups }: { columns: Column[]; groups: ColumnGroup[] }) {
+    setColumns(importedCols);
+    setGroups(importedGroups);
   }
 
   function handleColumnResizeStart() {
-    setUndoStack(prev => [...prev, columns]);
-    setRedoStack([]);
+    pushSnapshot();
   }
 
   function handleColumnWidthChange(colId: string, newWidthPBU: number) {
@@ -148,14 +169,12 @@ export default function App() {
   }
 
   function handleRecalculateX() {
-    setUndoStack(prev => [...prev, columns]);
-    setRedoStack([]);
+    pushSnapshot();
     setColumns(recalculate(recalculateXPositions(columns), config));
   }
 
   function handleColumnResetToAuto(colId: string) {
-    setUndoStack(prev => [...prev, columns]);
-    setRedoStack([]);
+    pushSnapshot();
     setColumns(prev => {
       const updated = prev.map(col =>
         col.id === colId
@@ -166,17 +185,41 @@ export default function App() {
     });
   }
 
+  // --- Handlers de Grupo ---
+
+  function handleGroupCreate(title: string, columnIds: string[], alignment: PBAlignment) {
+    pushSnapshot();
+    const newGroup: ColumnGroup = { id: crypto.randomUUID(), title, columnIds, alignment };
+    setGroups(prev => [...prev, newGroup]);
+  }
+
+  function handleGroupUpdate(id: string, changes: Partial<Pick<ColumnGroup, 'title' | 'columnIds' | 'alignment'>>) {
+    pushSnapshot();
+    setGroups(prev => prev.map(g => g.id === id ? { ...g, ...changes } : g));
+  }
+
+  function handleGroupDelete(id: string) {
+    pushSnapshot();
+    setGroups(prev => prev.filter(g => g.id !== id));
+  }
+
+  // --- Undo / Redo ---
+
   function handleUndo() {
     if (undoStack.length === 0) return;
-    setRedoStack(prev => [columns, ...prev]);
-    setColumns(undoStack[undoStack.length - 1]);
+    const last = undoStack[undoStack.length - 1];
+    setRedoStack(prev => [{ columns, groups }, ...prev]);
+    setColumns(last.columns);
+    setGroups(last.groups);
     setUndoStack(prev => prev.slice(0, -1));
   }
 
   function handleRedo() {
     if (redoStack.length === 0) return;
-    setUndoStack(prev => [...prev, columns]);
-    setColumns(redoStack[0]);
+    const first = redoStack[0];
+    setUndoStack(prev => [...prev, { columns, groups }]);
+    setColumns(first.columns);
+    setGroups(first.groups);
     setRedoStack(prev => prev.slice(1));
   }
 
@@ -199,6 +242,7 @@ export default function App() {
       columns.length > 0 &&
       !window.confirm('Substituir as colunas atuais pelas colunas coladas?')
     ) return;
+    setGroups([]);
     handleParsed(parsed);
   }
 
@@ -212,6 +256,7 @@ export default function App() {
 
       <Toolbar
         columns={columns}
+        groups={groups}
         activeView={activeView}
         onViewChange={setActiveView}
         onNew={handleNewProject}
@@ -236,6 +281,7 @@ export default function App() {
             <>
               <StepTwo
                 columns={columns}
+                groups={groups}
                 onColumnChange={handleColumnChange}
                 onColumnPaste={handleColumnPaste}
                 onAddColumn={handleAddColumn}
@@ -245,13 +291,19 @@ export default function App() {
                 onColumnAlignmentChange={handleColumnAlignmentChange}
                 onColumnResetToAuto={(index) => handleColumnResetToAuto(columns[index].id)}
                 onRecalculateX={handleRecalculateX}
+                onGroupCreate={handleGroupCreate}
+                onGroupUpdate={handleGroupUpdate}
+                onGroupDelete={handleGroupDelete}
               />
               <Preview
                 columns={columns}
+                groups={groups}
                 onColumnResizeStart={handleColumnResizeStart}
                 onColumnWidthChange={handleColumnWidthChange}
                 onColumnResetToAuto={handleColumnResetToAuto}
                 onColumnAlignmentChange={handleColumnAlignmentChangeById}
+                onGroupUpdate={handleGroupUpdate}
+                onGroupDelete={handleGroupDelete}
               />
               <StepThree result={result} />
             </>

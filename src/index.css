@@ -1640,3 +1640,302 @@ tfoot td {
   font-size: 11px;
   margin-left: auto;
 }
+
+/* ── Group band no Preview ───────────────────────────────────────────────── */
+.pb-band-grp {
+  background: rgba(137, 180, 250, 0.04);
+}
+
+/* Group cell — visualmente acima dos headers normais, com destaque sutil    */
+.pb-cell-grp {
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: Tahoma, sans-serif;
+  padding: 0 4px;
+  font-weight: 700;
+  background: #b8c4d8;
+  color: #1a1a2e;
+  border-top:    1px solid #e0e8f8;
+  border-left:   1px solid #e0e8f8;
+  border-right:  1px solid #5070a0;
+  border-bottom: 2px solid #5070a0;
+  box-shadow: inset 1px 1px 0 #d0dcf0, inset -1px -1px 0 #8090b8;
+}
+
+.pb-cell-grp.pb-cell-clickable:hover {
+  background: #c8d8f0;
+  border-color: #89b4fa;
+  box-shadow: inset 0 0 0 1px rgba(137, 180, 250, 0.3);
+}
+
+/* ── Painel de Grupos (StepTwo) ──────────────────────────────────────────── */
+.groups-panel {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.groups-panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.groups-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.group-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.group-item-title {
+  flex: 1;
+  color: var(--text);
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-item-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.group-item-align {
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.group-menu-wrap {
+  position: relative;
+}
+
+.groups-empty-hint {
+  margin-bottom: 10px;
+}
+
+.btn-add-group {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  padding: 4px 14px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.btn-add-group:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* ── Formulário inline de grupo (StepTwo) ────────────────────────────────── */
+.group-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.group-form-header {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.group-form-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.group-form-input {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 6px 8px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.group-form-input:focus {
+  border-color: var(--input-focus);
+}
+
+.group-form-align-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.group-form-align-name {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.group-form-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  background: var(--input-bg);
+}
+
+.group-form-col-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.group-form-col-item input[type="checkbox"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.group-form-col-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-form-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* ── GroupEditPopover (Preview) ──────────────────────────────────────────── */
+.group-edit-popover {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 220px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group-edit-popover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-edit-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.group-edit-input {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 5px 8px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.group-edit-input:focus {
+  border-color: var(--input-focus);
+}
+
+.group-edit-align-row {
+  display: flex;
+  gap: 4px;
+}
+
+.group-edit-align-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.group-edit-align-btn:hover {
+  background: var(--btn-secondary-hover);
+  color: var(--text);
+}
+
+.group-edit-align-btn.selected {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface2));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.group-edit-popover-footer {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.group-edit-delete-btn {
+  font-size: 12px;
+  color: var(--error-text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 0;
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+
+.group-edit-delete-btn:hover {
+  opacity: 1;
+}

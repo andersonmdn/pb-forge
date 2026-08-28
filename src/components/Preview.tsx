@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { Column, PBAlignment } from '../types';
+import type { Column, ColumnGroup, PBAlignment } from '../types';
 import {
   toCssX,
   toCssWidth,
@@ -10,14 +10,18 @@ import {
   toCssFontSize,
 } from '../lib/dw-coords';
 import { AlignPopover } from './AlignPopover';
+import { GroupEditPopover } from './GroupEditPopover';
 
 interface Props {
   columns: Column[];
+  groups?: ColumnGroup[];
   zoom?: number;
   onColumnResizeStart?: () => void;
   onColumnWidthChange?: (colId: string, newWidthPBU: number) => void;
   onColumnResetToAuto?: (colId: string) => void;
   onColumnAlignmentChange?: (colId: string, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) => void;
+  onGroupUpdate?: (id: string, changes: Partial<Pick<ColumnGroup, 'title' | 'columnIds' | 'alignment'>>) => void;
+  onGroupDelete?: (id: string) => void;
 }
 
 interface ResizeState {
@@ -33,6 +37,11 @@ interface AlignPopoverState {
   colId: string;
   field: 'textAlignment' | 'columnAlignment';
   value: PBAlignment;
+  anchor: { x: number; y: number };
+}
+
+interface GroupPopoverState {
+  groupId: string;
   anchor: { x: number; y: number };
 }
 
@@ -55,18 +64,35 @@ function placeholder(col: Column): string {
   return col.name.slice(0, max);
 }
 
+function computeGroupGeometry(group: ColumnGroup, columns: Column[]): { x: number; width: number } | null {
+  const members = group.columnIds
+    .map(id => columns.find(c => c.id === id))
+    .filter((c): c is Column => !!c && c.x !== null && c.width !== null);
+  if (members.length === 0) return null;
+  const sorted = [...members].sort((a, b) => a.x! - b.x!);
+  return {
+    x: sorted[0].x!,
+    width: sorted[sorted.length - 1].x! + sorted[sorted.length - 1].width! - sorted[0].x!,
+  };
+}
+
 export default function Preview({
   columns,
+  groups = [],
   zoom = 1,
   onColumnResizeStart,
   onColumnWidthChange,
   onColumnResetToAuto,
   onColumnAlignmentChange,
+  onGroupUpdate,
+  onGroupDelete,
 }: Props) {
   const [resizing, setResizing] = useState<ResizeState | null>(null);
   const [alignPopover, setAlignPopover] = useState<AlignPopoverState | null>(null);
+  const [groupPopover, setGroupPopover] = useState<GroupPopoverState | null>(null);
 
   const valid = columns.filter(col => col.width !== null && col.x !== null);
+  const hasGroups = groups.length > 0;
 
   useEffect(() => {
     if (!resizing) return;
@@ -109,6 +135,7 @@ export default function Preview({
   const fontSize = toCssFontSize(DW_FONT_LF_HEIGHT);
   const interactive = !!onColumnWidthChange;
   const alignable = !!onColumnAlignmentChange;
+  const groupEditable = !!onGroupUpdate;
 
   function handleCellClick(
     e: React.MouseEvent,
@@ -123,6 +150,37 @@ export default function Preview({
     if (x + popW > window.innerWidth) x = e.clientX - popW;
     if (y + popH > window.innerHeight) y = e.clientY - popH - 4;
     setAlignPopover({ colId, field, value: currentValue, anchor: { x, y } });
+  }
+
+  function handleGroupCellClick(e: React.MouseEvent, groupId: string) {
+    if (!groupEditable) return;
+    e.stopPropagation();
+    setGroupPopover({ groupId, anchor: { x: e.clientX, y: e.clientY } });
+  }
+
+  function GroupBand() {
+    return (
+      <div className="pb-band pb-band-grp" style={{ width: canvasWidth, height: rowH }}>
+        {groups.map(group => {
+          const geo = computeGroupGeometry(group, valid);
+          if (!geo) return null;
+          const left  = toCssX(geo.x) * zoom;
+          const width = toCssWidth(geo.width) * zoom;
+          const justifyContent = alignToJustify(group.alignment);
+          return (
+            <div
+              key={group.id}
+              className={`pb-cell pb-cell-grp${groupEditable ? ' pb-cell-clickable' : ''}`}
+              style={{ left, width, height: rowH, fontSize, justifyContent }}
+              title={group.title}
+              onClick={groupEditable ? e => handleGroupCellClick(e, group.id) : undefined}
+            >
+              {group.title}
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   function Band({ type, rowIndex }: { type: 'header' | 'detail'; rowIndex?: number }) {
@@ -181,11 +239,16 @@ export default function Preview({
     );
   }
 
-  const bands: { type: 'header' | 'detail'; label: string }[] = [
+  const bands: { type: 'group' | 'header' | 'detail'; label: string }[] = [
+    ...(hasGroups ? [{ type: 'group' as const, label: 'Grupo' }] : []),
     { type: 'header', label: 'Header' },
     { type: 'detail', label: 'Detail' },
     { type: 'detail', label: '' },
   ];
+
+  const activeGroup = groupPopover
+    ? groups.find(g => g.id === groupPopover.groupId) ?? null
+    : null;
 
   return (
     <div className="card preview-card">
@@ -195,6 +258,7 @@ export default function Preview({
         calculadas (escala {(100 * DW_SCALE_X * zoom).toFixed(0)}%).
         {interactive && ' Arraste a borda direita para redimensionar · Duplo clique para restaurar Auto.'}
         {alignable && ' Clique no Header ou Detail para editar o alinhamento.'}
+        {groupEditable && hasGroups && ' Clique no Grupo para editar.'}
       </p>
 
       <div className={`pb-frame${resizing ? ' pb-frame-resizing' : ''}`}>
@@ -207,9 +271,11 @@ export default function Preview({
         </div>
 
         <div className="pb-scroll">
-          {bands.map(({ type }, i) => (
-            <Band key={i} type={type} rowIndex={i} />
-          ))}
+          {bands.map(({ type }, i) =>
+            type === 'group'
+              ? <GroupBand key={i} />
+              : <Band key={i} type={type} rowIndex={i} />
+          )}
         </div>
       </div>
 
@@ -236,6 +302,17 @@ export default function Preview({
           }}
           onClose={() => setAlignPopover(null)}
           anchor={alignPopover.anchor}
+        />
+      )}
+
+      {groupPopover && activeGroup && (
+        <GroupEditPopover
+          group={activeGroup}
+          anchor={groupPopover.anchor}
+          onTitleChange={title => onGroupUpdate?.(activeGroup.id, { title })}
+          onAlignmentChange={alignment => onGroupUpdate?.(activeGroup.id, { alignment })}
+          onDelete={() => onGroupDelete?.(activeGroup.id)}
+          onClose={() => setGroupPopover(null)}
         />
       )}
     </div>

@@ -1,4 +1,4 @@
-import type { Column } from '../types';
+import type { Column, ColumnGroup } from '../types';
 
 export async function copyToClipboard(text: string): Promise<void> {
   if (navigator.clipboard && window.isSecureContext) {
@@ -27,9 +27,9 @@ export function downloadAsText(text: string, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function exportProject(columns: Column[]): void {
+export function exportProject(columns: Column[], groups: ColumnGroup[]): void {
   const data = {
-    version: 2,
+    version: 3,
     columns: columns.map(({ name, header, maxChars, mockValue, widthMode, customWidth, customX }) => ({
       name,
       header,
@@ -38,6 +38,15 @@ export function exportProject(columns: Column[]): void {
       ...(widthMode !== undefined ? { widthMode } : {}),
       ...(customWidth !== undefined ? { customWidth } : {}),
       ...(customX !== undefined ? { customX } : {}),
+    })),
+    groups: groups.map(g => ({
+      id: g.id,
+      title: g.title,
+      // columnIds no export = names das colunas (não UUIDs) para round-trip correto
+      columnIds: g.columnIds
+        .map(id => columns.find(c => c.id === id)?.name)
+        .filter((n): n is string => !!n),
+      alignment: g.alignment,
     })),
   };
   const json = JSON.stringify(data, null, 2);

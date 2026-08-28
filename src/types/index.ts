@@ -7,6 +7,16 @@ export interface CalculatorConfig {
   xGap: number;
 }
 
+/** Grupo de header: gera um text(band=header) adicional acima dos headers normais. */
+export interface ColumnGroup {
+  id: string;
+  title: string;
+  /** IDs das Column abrangidas. Geometria (x, width) é sempre derivada. */
+  columnIds: string[];
+  /** alignment= do text(band=header) do grupo. Padrão: 2 (Center). */
+  alignment: PBAlignment;
+}
+
 export interface Column {
   id: string;
   name: string;
@@ -45,7 +55,7 @@ export interface ImportResult {
 }
 
 export interface ProjectFile {
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   columns: {
     name: string;
     header: string;
@@ -54,5 +64,12 @@ export interface ProjectFile {
     widthMode?: 'auto' | 'custom';
     customWidth?: number;
     customX?: number;
+  }[];
+  /** Presente apenas em version 3. columnIds contém os names das colunas (não UUIDs). */
+  groups?: {
+    id: string;
+    title: string;
+    columnIds: string[];
+    alignment?: PBAlignment;
   }[];
 }

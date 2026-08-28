@@ -33,6 +33,11 @@ export const DW_OBJ_Y          = 8;   // y offset within band (PBU)
 export const DW_OBJ_HEIGHT     = 64;  // control height (PBU)
 export const DW_FONT_LF_HEIGHT = -10; // Windows LOGFONT lfHeight (negative = face height)
 
+// --- Group header vertical offset -------------------------------------------
+// Quando existem grupos, os headers normais são deslocados para abaixo do grupo.
+// Group text: y=DW_OBJ_Y (8). Header text com grupo: y=DW_OBJ_Y+DW_OBJ_HEIGHT (72).
+export const DW_HEADER_Y_WITH_GROUP: number = DW_OBJ_Y + DW_OBJ_HEIGHT; // 72
+
 // --- Derived CSS constants ---------------------------------------------------
 // CSS row height derived from PBU constants — never hardcoded separately.
 export const CSS_ROW_HEIGHT: number = DW_OBJ_HEIGHT * DW_SCALE_Y;  // ≈ 20.5 px

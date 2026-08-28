@@ -1,7 +1,14 @@
-import type { Column, PBAlignment } from '../types';
+import type { Column, ColumnGroup, PBAlignment } from '../types';
 import { recalculate } from './calculator';
 
 const STORAGE_KEY = 'pb-forge-state';
+
+interface SavedGroup {
+  id: string;
+  title: string;
+  columnIds: string[];
+  alignment: PBAlignment;
+}
 
 interface SavedState {
   version: 1;
@@ -17,9 +24,10 @@ interface SavedState {
     customWidth?: number;
     customX?: number;
   }[];
+  groups?: SavedGroup[];
 }
 
-export function saveState(columns: Column[]): void {
+export function saveState(columns: Column[], groups: ColumnGroup[]): void {
   const state: SavedState = {
     version: 1,
     columns: columns.map(({ id, name, header, maxChars, mockValue, textAlignment, columnAlignment, widthMode, customWidth, customX }) => ({
@@ -34,6 +42,14 @@ export function saveState(columns: Column[]): void {
       ...(customWidth !== undefined ? { customWidth } : {}),
       ...(customX !== undefined ? { customX } : {}),
     })),
+    ...(groups.length > 0 ? {
+      groups: groups.map(g => ({
+        id: g.id,
+        title: g.title,
+        columnIds: g.columnIds,
+        alignment: g.alignment,
+      })),
+    } : {}),
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -42,12 +58,14 @@ export function saveState(columns: Column[]): void {
   }
 }
 
-export function loadState(): Column[] | null {
+export function loadState(): { columns: Column[]; groups: ColumnGroup[] } | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const state = JSON.parse(raw) as unknown;
     if (!isValidSavedState(state)) return null;
+
+    const columnIdSet = new Set(state.columns.map(c => c.id));
     const columns: Column[] = state.columns.map(col => ({
       id: col.id,
       name: col.name,
@@ -62,7 +80,18 @@ export function loadState(): Column[] | null {
       width: null,
       x: null,
     }));
-    return recalculate(columns);
+
+    const groups: ColumnGroup[] = (state.groups ?? [])
+      .map(g => ({
+        id: g.id,
+        title: g.title,
+        // Filtra IDs que não existem mais nas columns
+        columnIds: g.columnIds.filter(id => columnIdSet.has(id)),
+        alignment: g.alignment,
+      }))
+      .filter(g => g.columnIds.length > 0);
+
+    return { columns: recalculate(columns), groups };
   } catch {
     return null;
   }

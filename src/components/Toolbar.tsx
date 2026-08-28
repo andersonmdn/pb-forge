@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { Column } from '../types';
+import type { Column, ColumnGroup } from '../types';
 import { exportProject } from '../lib/exporter';
 import { readProjectFile } from '../lib/importer';
 
@@ -7,14 +7,15 @@ type ActiveView = 'forge' | 'analyzer';
 
 interface Props {
   columns: Column[];
+  groups: ColumnGroup[];
   activeView: ActiveView;
   onViewChange: (view: ActiveView) => void;
   onNew: () => void;
-  onImport: (columns: Column[]) => void;
+  onImport: (result: { columns: Column[]; groups: ColumnGroup[] }) => void;
   onOpenSettings: () => void;
 }
 
-export default function Toolbar({ columns, activeView, onViewChange, onNew, onImport, onOpenSettings }: Props) {
+export default function Toolbar({ columns, groups, activeView, onViewChange, onNew, onImport, onOpenSettings }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleImportClick() {
@@ -32,8 +33,8 @@ export default function Toolbar({ columns, activeView, onViewChange, onNew, onIm
     if (!file) return;
     e.target.value = '';
     try {
-      const imported = await readProjectFile(file);
-      onImport(imported);
+      const result = await readProjectFile(file);
+      onImport(result);
     } catch (err) {
       alert((err as Error).message);
     }
@@ -66,7 +67,7 @@ export default function Toolbar({ columns, activeView, onViewChange, onNew, onIm
           </button>
           <button
             className="btn btn-secondary"
-            onClick={() => exportProject(columns)}
+            onClick={() => exportProject(columns, groups)}
             disabled={columns.length === 0}
           >
             Exportar
