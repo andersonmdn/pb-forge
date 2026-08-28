@@ -62,7 +62,7 @@ export interface GlobalAggregator {
 }
 
 export interface ParsedObject {
-  kind: 'text' | 'column';
+  kind: 'text' | 'column' | 'column-def';
   band: 'header' | 'detail' | 'unknown';
   props: Map<string, string>;
   lineNumber: number;

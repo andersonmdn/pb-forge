@@ -205,6 +205,15 @@ export default function StepOne({ onParsed }: Props) {
   );
 }
 
+function formatMaxSummary(summary: ImportResult['summary']): string {
+  const parts: string[] = [];
+  if (summary.columnsWithTypeMax > 0)
+    parts.push(`${summary.columnsWithTypeMax} do tipo`);
+  if (summary.maxStrategy === 'calculated')
+    parts.push('calculado');
+  return parts.length > 0 ? parts.join(' · ') : 'vazio';
+}
+
 function ImportSummaryPanel({
   result,
   onContinue,
@@ -226,7 +235,7 @@ function ImportSummaryPanel({
         <span className="import-sep">·</span>
         <span>{summary.totalAssociated} associações</span>
         <span className="import-sep">·</span>
-        <span>MAX: {summary.maxStrategy === 'calculated' ? 'calculado' : 'vazio'}</span>
+        <span>MAX: {formatMaxSummary(summary)}</span>
       </div>
       {hasWarnings && (
         <div className="import-warnings">

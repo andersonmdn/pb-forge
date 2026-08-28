@@ -106,14 +106,52 @@ function tryReverseMax(width: number, headerText: string): string {
   return '';
 }
 
+/**
+ * Infere o valor de MAX a partir do type= de uma definição de coluna DataWindow.
+ * Apenas char(N) e varchar(N) produzem um valor confiável.
+ * Tipos numéricos (decimal, number, integer, etc.) retornam '' para evitar valores incorretos.
+ */
+export function inferMaxFromColumnType(type: string): string {
+  const m = /^(?:var)?char\((\d+)\)$/i.exec(type.trim());
+  if (m) return m[1];
+  return '';
+}
+
+/**
+ * Constrói um mapa name→maxChars a partir dos objetos column-def do SRD.
+ * Apenas entradas com MAX inferível (char/varchar) são incluídas.
+ */
+function buildColumnDefMap(objects: ParsedObject[]): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const obj of objects) {
+    if (obj.kind !== 'column-def') continue;
+    const name = obj.props.get('name');
+    const type = obj.props.get('type');
+    if (!name || !type) continue;
+    const max = inferMaxFromColumnType(type);
+    if (max) map.set(name.toLowerCase(), max);
+  }
+  return map;
+}
+
 function buildColumn(
   detail: RawDetail,
   header: RawHeader | null,
   opts: ImportOptions,
+  defMap: Map<string, string>,
 ): Column {
   const headerText = header?.text ?? '';
-  const maxChars =
-    opts.maxStrategy === 'calculate' ? tryReverseMax(detail.width, headerText) : '';
+
+  // Prioridade: 1) type= da definição  2) cálculo reverso da geometria  3) vazio
+  let maxChars: string;
+  const typeMax = defMap.get(detail.name);
+  if (typeMax !== undefined) {
+    maxChars = typeMax;
+  } else if (opts.maxStrategy === 'calculate') {
+    maxChars = tryReverseMax(detail.width, headerText);
+  } else {
+    maxChars = '';
+  }
 
   const col: Column = {
     id: crypto.randomUUID(),
@@ -149,9 +187,12 @@ function fromObjects(objects: ParsedObject[], opts: ImportOptions): ImportResult
     }
   }
 
+  const defMap = buildColumnDefMap(objects);
+
   const { pairs, unmatchedHeaders } = associate(rawDetails, rawHeaders);
-  const columns = pairs.map(({ detail, header }) => buildColumn(detail, header, opts));
+  const columns = pairs.map(({ detail, header }) => buildColumn(detail, header, opts, defMap));
   const totalAssociated = pairs.filter(p => p.header !== null).length;
+  const columnsWithTypeMax = columns.filter(c => defMap.has(c.name)).length;
 
   const summary: ImportSummary = {
     totalColumns: pairs.length,
@@ -160,6 +201,7 @@ function fromObjects(objects: ParsedObject[], opts: ImportOptions): ImportResult
     columnsWithoutHeader: pairs.length - totalAssociated,
     headersWithoutColumn: unmatchedHeaders.length,
     maxStrategy: opts.maxStrategy === 'calculate' ? 'calculated' : 'empty',
+    columnsWithTypeMax,
   };
 
   return { columns, summary };

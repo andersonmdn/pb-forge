@@ -25,7 +25,7 @@ type State = 'SCANNING' | 'IN_OBJECT';
 
 interface ParserState {
   state: State;
-  kind: 'text' | 'column' | null;
+  kind: 'text' | 'column' | 'column-def' | null;
   objectStart: number;
   objectContent: string;
   depth: number;
@@ -73,6 +73,16 @@ function processChunk(
         st.depth = 1;
         st.inString = false;
         i += 5; // skip 'text('
+        continue;
+      }
+      if (ch === 'c' && chunk.startsWith('column=(', i)) {
+        st.state = 'IN_OBJECT';
+        st.kind = 'column-def';
+        st.objectLineNumber = st.lineNumber;
+        st.objectContent = '';
+        st.depth = 1;
+        st.inString = false;
+        i += 8; // skip 'column=('
         continue;
       }
       if (ch === 'c' && chunk.startsWith('column(', i)) {

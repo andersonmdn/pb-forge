@@ -35,6 +35,8 @@ export interface ImportSummary {
   columnsWithoutHeader: number;
   headersWithoutColumn: number;
   maxStrategy: 'empty' | 'calculated';
+  /** Colunas cujo MAX foi preenchido a partir do type= da definição da DataWindow. */
+  columnsWithTypeMax: number;
 }
 
 export interface ImportResult {
