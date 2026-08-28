@@ -125,11 +125,16 @@ export default function App() {
 
   function handleColumnWidthChange(colId: string, newWidthPBU: number) {
     setColumns(prev => {
-      const updated = prev.map(col =>
-        col.id === colId
-          ? { ...col, widthMode: 'custom' as const, customWidth: newWidthPBU }
-          : col
-      );
+      const resizedIndex = prev.findIndex(col => col.id === colId);
+      const updated = prev.map((col, idx) => {
+        if (col.id === colId) {
+          return { ...col, widthMode: 'custom' as const, customWidth: newWidthPBU };
+        }
+        if (idx > resizedIndex) {
+          return { ...col, customX: undefined };
+        }
+        return col;
+      });
       return recalculate(updated, config);
     });
   }
