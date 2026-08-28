@@ -110,15 +110,14 @@ function validateForGeneration(columns: Column[]): void {
     if (!col.header || col.header.trim() === '') {
       throw new Error(`Informe o header da coluna '${col.name}'.`);
     }
-    if (col.maxChars === '' || col.maxChars === null || col.maxChars === undefined) {
-      throw new Error(`Informe o máximo de caracteres de '${col.name}'.`);
+    if (col.width === null || col.x === null) {
+      throw new Error(`Coluna '${col.name}' sem dimensões calculadas.`);
     }
-    const n = parseInt(col.maxChars, 10);
-    if (isNaN(n)) {
-      throw new Error(`O máximo de caracteres de '${col.name}' deve ser um número inteiro.`);
-    }
-    if (n <= 0) {
-      throw new Error(`O máximo de caracteres de '${col.name}' deve ser maior que zero.`);
+    if (col.maxChars !== '' && col.maxChars !== null && col.maxChars !== undefined) {
+      const n = parseInt(col.maxChars, 10);
+      if (isNaN(n) || n <= 0) {
+        throw new Error(`O máximo de caracteres de '${col.name}' deve ser um número inteiro maior que zero.`);
+      }
     }
   }
 }

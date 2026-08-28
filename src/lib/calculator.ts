@@ -38,17 +38,16 @@ export function recalculate(columns: Column[], config: CalculatorConfig = DEFAUL
     const isCustomMode = col.widthMode === 'custom';
     const hasCustomGeometry = isCustomMode && col.customWidth !== undefined && col.customWidth > 0;
 
-    // Coluna com geometria custom explícita é válida mesmo sem header/maxChars
-    const isValid =
-      hasCustomGeometry ||
-      (headerText.length > 0 && col.maxChars !== '' && !isNaN(maxCharsNum) && maxCharsNum > 0);
+    // maxChars é opcional; se ausente, o width é baseado apenas no header
+    const isValid = hasCustomGeometry || headerText.length > 0;
 
     let width: number | null = null;
     if (isValid) {
       if (hasCustomGeometry) {
         width = col.customWidth!;
       } else {
-        width = calculateWidth(headerText, maxCharsNum, config.widthFactor);
+        const effectiveMax = (!isNaN(maxCharsNum) && maxCharsNum > 0) ? maxCharsNum : 0;
+        width = calculateWidth(headerText, effectiveMax, config.widthFactor);
       }
     }
 
