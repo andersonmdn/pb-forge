@@ -1037,3 +1037,457 @@ tfoot td {
   z-index: 100;
   user-select: none;
 }
+
+/* ── Toolbar nav tabs ────────────────────────────────────────────────────── */
+.toolbar-nav {
+  display: flex;
+  gap: 2px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3px;
+  margin-right: 8px;
+}
+
+.toolbar-nav-btn {
+  padding: 5px 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.toolbar-nav-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.toolbar-nav-btn--active {
+  background: var(--btn-primary-bg);
+  color: var(--accent);
+}
+
+/* ── Pattern Analyzer root ───────────────────────────────────────────────── */
+.analyzer-root {
+  margin-top: 4px;
+}
+
+.analyzer-card {
+  max-width: 680px;
+}
+
+.analyzer-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.analyzer-subtitle {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.analyzer-file-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.analyzer-file-btn {
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.analyzer-file-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.analyzer-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.analyzer-filenames {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.analyzer-filenames li {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+/* ── Progress ────────────────────────────────────────────────────────────── */
+.analyzer-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.analyzer-progress-label {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.analyzer-progress-file {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.analyzer-filename {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.progress-bar-track {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+  min-width: 4px;
+}
+
+.analyzer-objects-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ── Results ─────────────────────────────────────────────────────────────── */
+.analyzer-results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.analyzer-results-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.analyzer-results-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.analyzer-stat-big {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+
+.analyzer-results-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.analyzer-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.analyzer-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.analyzer-section-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.analyzer-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.analyzer-bands {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── FrequencyBar ────────────────────────────────────────────────────────── */
+.freq-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.freq-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.freq-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+}
+
+.freq-label {
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.freq-bar-wrap {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.freq-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  opacity: 0.75;
+}
+
+.freq-pct {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── DistributionCard ────────────────────────────────────────────────────── */
+.dist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dist-stats span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dist-stats strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dist-buckets {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dist-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dist-top-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dist-top-chip {
+  font-size: 11px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.dist-top-chip em {
+  font-style: normal;
+  color: var(--text-muted);
+  margin-left: 4px;
+  font-size: 10px;
+}
+
+/* ── PatternCard ─────────────────────────────────────────────────────────── */
+.pattern-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.pattern-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pattern-card-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pattern-rank {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 22px;
+}
+
+.pattern-pct {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pattern-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.pattern-props {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pattern-prop-chip {
+  font-size: 11px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.pattern-prop-chip em {
+  font-style: normal;
+  color: var(--text-muted);
+  margin-right: 3px;
+}
+
+.pattern-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pattern-example {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: 'Consolas', 'Courier New', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Outliers ────────────────────────────────────────────────────────────── */
+.outlier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.outlier-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  padding: 6px 10px;
+  background: var(--surface2);
+  border-radius: 6px;
+  flex-wrap: wrap;
+}
+
+.outlier-band {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: var(--input-bg);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.outlier-prop {
+  color: var(--text-muted);
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.outlier-value {
+  color: var(--text);
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-weight: 600;
+}
+
+.outlier-pct {
+  color: var(--error-text);
+  font-size: 11px;
+  margin-left: auto;
+}

@@ -3,14 +3,18 @@ import type { Column } from '../types';
 import { exportProject } from '../lib/exporter';
 import { readProjectFile } from '../lib/importer';
 
+type ActiveView = 'forge' | 'analyzer';
+
 interface Props {
   columns: Column[];
+  activeView: ActiveView;
+  onViewChange: (view: ActiveView) => void;
   onNew: () => void;
   onImport: (columns: Column[]) => void;
   onOpenSettings: () => void;
 }
 
-export default function Toolbar({ columns, onNew, onImport, onOpenSettings }: Props) {
+export default function Toolbar({ columns, activeView, onViewChange, onNew, onImport, onOpenSettings }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleImportClick() {
@@ -37,27 +41,47 @@ export default function Toolbar({ columns, onNew, onImport, onOpenSettings }: Pr
 
   return (
     <div className="toolbar">
-      <button className="btn btn-secondary" onClick={onNew}>
-        Novo projeto
-      </button>
-      <button className="btn btn-secondary" onClick={handleImportClick}>
-        Importar
-      </button>
-      <button
-        className="btn btn-secondary"
-        onClick={() => exportProject(columns)}
-        disabled={columns.length === 0}
-      >
-        Exportar
-      </button>
-      <button
-        className="btn btn-secondary toolbar-settings"
-        onClick={onOpenSettings}
-        title="Configurações de cálculo"
-        aria-label="Configurações de cálculo"
-      >
-        ⚙
-      </button>
+      <div className="toolbar-nav">
+        <button
+          className={`btn toolbar-nav-btn${activeView === 'forge' ? ' toolbar-nav-btn--active' : ''}`}
+          onClick={() => onViewChange('forge')}
+        >
+          Gerador
+        </button>
+        <button
+          className={`btn toolbar-nav-btn${activeView === 'analyzer' ? ' toolbar-nav-btn--active' : ''}`}
+          onClick={() => onViewChange('analyzer')}
+        >
+          Pattern Analyzer
+        </button>
+      </div>
+
+      {activeView === 'forge' && (
+        <>
+          <button className="btn btn-secondary" onClick={onNew}>
+            Novo projeto
+          </button>
+          <button className="btn btn-secondary" onClick={handleImportClick}>
+            Importar
+          </button>
+          <button
+            className="btn btn-secondary"
+            onClick={() => exportProject(columns)}
+            disabled={columns.length === 0}
+          >
+            Exportar
+          </button>
+          <button
+            className="btn btn-secondary toolbar-settings"
+            onClick={onOpenSettings}
+            title="Configurações de cálculo"
+            aria-label="Configurações de cálculo"
+          >
+            ⚙
+          </button>
+        </>
+      )}
+
       <input
         ref={fileInputRef}
         type="file"

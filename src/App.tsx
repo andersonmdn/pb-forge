@@ -11,9 +11,13 @@ import StepThree from './components/StepThree';
 import Preview from './components/Preview';
 import SettingsModal from './components/SettingsModal';
 import VersionBadge from './components/VersionBadge';
+import { PatternAnalyzer } from './components/PatternAnalyzer';
 import './index.css';
 
+type ActiveView = 'forge' | 'analyzer';
+
 export default function App() {
+  const [activeView, setActiveView] = useState<ActiveView>('forge');
   const [columns, setColumns] = useState<Column[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [config, setConfig] = useState<CalculatorConfig>(() => loadConfig());
@@ -62,7 +66,7 @@ export default function App() {
     setColumns(needsRecalc ? recalculate(updated, config) : updated);
   }
 
-  function handleColumnPaste(startIndex: number, field: 'header' | 'maxChars', lines: string[]) {
+  function handleColumnPaste(startIndex: number, field: 'header' | 'maxChars' | 'mockValue', lines: string[]) {
     const updated = columns.map((col, i) => {
       const lineIndex = i - startIndex;
       if (lineIndex < 0 || lineIndex >= lines.length) return col;
@@ -189,6 +193,8 @@ export default function App() {
 
       <Toolbar
         columns={columns}
+        activeView={activeView}
+        onViewChange={setActiveView}
         onNew={handleNewProject}
         onImport={handleImport}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -201,28 +207,34 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
       />
 
-      <StepOne onParsed={handleStepOneParsed} />
-
-      {columns.length > 0 && (
+      {activeView === 'analyzer' ? (
+        <PatternAnalyzer />
+      ) : (
         <>
-          <StepTwo
-            columns={columns}
-            onColumnChange={handleColumnChange}
-            onColumnPaste={handleColumnPaste}
-            onAddColumn={handleAddColumn}
-            onRemoveColumn={handleRemoveColumn}
-            onReorder={handleReorder}
-            onDuplicateColumn={handleDuplicateColumn}
-            onColumnAlignmentChange={handleColumnAlignmentChange}
-            onColumnResetToAuto={(index) => handleColumnResetToAuto(columns[index].id)}
-          />
-          <Preview
-            columns={columns}
-            onColumnResizeStart={handleColumnResizeStart}
-            onColumnWidthChange={handleColumnWidthChange}
-            onColumnResetToAuto={handleColumnResetToAuto}
-          />
-          <StepThree result={result} />
+          <StepOne onParsed={handleStepOneParsed} />
+
+          {columns.length > 0 && (
+            <>
+              <StepTwo
+                columns={columns}
+                onColumnChange={handleColumnChange}
+                onColumnPaste={handleColumnPaste}
+                onAddColumn={handleAddColumn}
+                onRemoveColumn={handleRemoveColumn}
+                onReorder={handleReorder}
+                onDuplicateColumn={handleDuplicateColumn}
+                onColumnAlignmentChange={handleColumnAlignmentChange}
+                onColumnResetToAuto={(index) => handleColumnResetToAuto(columns[index].id)}
+              />
+              <Preview
+                columns={columns}
+                onColumnResizeStart={handleColumnResizeStart}
+                onColumnWidthChange={handleColumnWidthChange}
+                onColumnResetToAuto={handleColumnResetToAuto}
+              />
+              <StepThree result={result} />
+            </>
+          )}
         </>
       )}
       <VersionBadge />

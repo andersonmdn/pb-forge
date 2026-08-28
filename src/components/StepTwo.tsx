@@ -113,7 +113,7 @@ function AlignPicker({
 interface Props {
   columns: Column[];
   onColumnChange: (index: number, field: 'name' | 'header' | 'maxChars' | 'mockValue', value: string) => void;
-  onColumnPaste: (startIndex: number, field: 'header' | 'maxChars', lines: string[]) => void;
+  onColumnPaste: (startIndex: number, field: 'header' | 'maxChars' | 'mockValue', lines: string[]) => void;
   onAddColumn: (atIndex: number) => void;
   onRemoveColumn: (index: number) => void;
   onReorder: (newColumns: Column[]) => void;
@@ -157,7 +157,7 @@ export default function StepTwo({
   function handlePaste(
     e: React.ClipboardEvent<HTMLInputElement>,
     index: number,
-    field: 'header' | 'maxChars'
+    field: 'header' | 'maxChars' | 'mockValue'
   ) {
     const text = e.clipboardData.getData('text');
     const lines = text.split(/\r?\n/).map(l => l.trim());
@@ -321,6 +321,7 @@ export default function StepTwo({
                     value={col.mockValue ?? ''}
                     placeholder="Automático"
                     onChange={e => onColumnChange(index, 'mockValue', e.target.value)}
+                    onPaste={e => handlePaste(e, index, 'mockValue')}
                   />
                 </td>
                 <td className="td-align td-halign col-sep">
