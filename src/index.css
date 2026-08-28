@@ -836,6 +836,11 @@ tfoot td {
   box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #efefef;
 }
 
+/* Célula clicável no Preview (edição de alinhamento)                        */
+.pb-cell-clickable {
+  cursor: pointer;
+}
+
 /* ── Botões de alinhamento (compartilhado: StepTwo + Preview) ────────────── */
 .align-btns {
   display: flex;

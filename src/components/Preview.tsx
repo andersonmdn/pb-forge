@@ -9,6 +9,7 @@ import {
   DW_MIN_COLUMN_WIDTH,
   toCssFontSize,
 } from '../lib/dw-coords';
+import { AlignPopover } from './AlignPopover';
 
 interface Props {
   columns: Column[];
@@ -16,6 +17,7 @@ interface Props {
   onColumnResizeStart?: () => void;
   onColumnWidthChange?: (colId: string, newWidthPBU: number) => void;
   onColumnResetToAuto?: (colId: string) => void;
+  onColumnAlignmentChange?: (colId: string, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) => void;
 }
 
 interface ResizeState {
@@ -25,6 +27,13 @@ interface ResizeState {
   currentWidthPBU: number;
   mouseX: number;
   mouseY: number;
+}
+
+interface AlignPopoverState {
+  colId: string;
+  field: 'textAlignment' | 'columnAlignment';
+  value: PBAlignment;
+  anchor: { x: number; y: number };
 }
 
 function alignToJustify(a: PBAlignment): string {
@@ -52,8 +61,10 @@ export default function Preview({
   onColumnResizeStart,
   onColumnWidthChange,
   onColumnResetToAuto,
+  onColumnAlignmentChange,
 }: Props) {
   const [resizing, setResizing] = useState<ResizeState | null>(null);
+  const [alignPopover, setAlignPopover] = useState<AlignPopoverState | null>(null);
 
   const valid = columns.filter(col => col.width !== null && col.x !== null);
 
@@ -97,6 +108,22 @@ export default function Preview({
   const rowH = CSS_ROW_HEIGHT * zoom;
   const fontSize = toCssFontSize(DW_FONT_LF_HEIGHT);
   const interactive = !!onColumnWidthChange;
+  const alignable = !!onColumnAlignmentChange;
+
+  function handleCellClick(
+    e: React.MouseEvent,
+    colId: string,
+    field: 'textAlignment' | 'columnAlignment',
+    currentValue: PBAlignment,
+  ) {
+    e.stopPropagation();
+    const popW = 148, popH = 200;
+    let x = e.clientX;
+    let y = e.clientY + 4;
+    if (x + popW > window.innerWidth) x = e.clientX - popW;
+    if (y + popH > window.innerHeight) y = e.clientY - popH - 4;
+    setAlignPopover({ colId, field, value: currentValue, anchor: { x, y } });
+  }
 
   function Band({ type, rowIndex }: { type: 'header' | 'detail'; rowIndex?: number }) {
     const isHeader = type === 'header';
@@ -110,12 +137,19 @@ export default function Preview({
             : (col.columnAlignment ?? 0);
           const justifyContent = alignToJustify(alignment);
           const isBeingResized = resizing?.colId === col.id;
+          const field: 'textAlignment' | 'columnAlignment' = isHeader ? 'textAlignment' : 'columnAlignment';
           return (
             <div
               key={col.id + (rowIndex ?? '')}
-              className={`${isHeader ? 'pb-cell pb-cell-hdr' : 'pb-cell pb-cell-det'}${isBeingResized ? ' pb-cell-resizing' : ''}`}
+              className={[
+                'pb-cell',
+                isHeader ? 'pb-cell-hdr' : 'pb-cell-det',
+                isBeingResized ? 'pb-cell-resizing' : '',
+                alignable ? 'pb-cell-clickable' : '',
+              ].filter(Boolean).join(' ')}
               style={{ left, width, height: rowH, fontSize, justifyContent }}
               title={isHeader ? col.header : placeholder(col)}
+              onClick={alignable ? e => handleCellClick(e, col.id, field, alignment) : undefined}
             >
               {isHeader ? col.header : placeholder(col)}
               {interactive && (
@@ -160,6 +194,7 @@ export default function Preview({
         Simulação visual do DataWindow. Posições e larguras proporcionais às coordenadas
         calculadas (escala {(100 * DW_SCALE_X * zoom).toFixed(0)}%).
         {interactive && ' Arraste a borda direita para redimensionar · Duplo clique para restaurar Auto.'}
+        {alignable && ' Clique no Header ou Detail para editar o alinhamento.'}
       </p>
 
       <div className={`pb-frame${resizing ? ' pb-frame-resizing' : ''}`}>
@@ -190,6 +225,18 @@ export default function Preview({
         >
           {resizing.currentWidthPBU} PBU
         </div>
+      )}
+
+      {alignPopover && (
+        <AlignPopover
+          value={alignPopover.value}
+          onChange={v => {
+            onColumnAlignmentChange?.(alignPopover.colId, alignPopover.field, v);
+            setAlignPopover(null);
+          }}
+          onClose={() => setAlignPopover(null)}
+          anchor={alignPopover.anchor}
+        />
       )}
     </div>
   );

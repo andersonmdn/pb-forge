@@ -101,7 +101,15 @@ export default function App() {
   }
 
   function handleColumnAlignmentChange(index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
+    setUndoStack(prev => [...prev, columns]);
+    setRedoStack([]);
     setColumns(columns.map((col, i) => (i === index ? { ...col, [field]: value } : col)));
+  }
+
+  function handleColumnAlignmentChangeById(colId: string, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
+    setUndoStack(prev => [...prev, columns]);
+    setRedoStack([]);
+    setColumns(prev => prev.map(col => col.id === colId ? { ...col, [field]: value } : col));
   }
 
   function handleReorder(newColumns: Column[]) {
@@ -243,6 +251,7 @@ export default function App() {
                 onColumnResizeStart={handleColumnResizeStart}
                 onColumnWidthChange={handleColumnWidthChange}
                 onColumnResetToAuto={handleColumnResetToAuto}
+                onColumnAlignmentChange={handleColumnAlignmentChangeById}
               />
               <StepThree result={result} />
             </>

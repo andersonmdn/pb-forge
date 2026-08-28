@@ -1,52 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { Column, PBAlignment } from '../types';
-
-const ALIGN_OPTS: { value: PBAlignment; title: string }[] = [
-  { value: 0, title: 'Alinhar à esquerda' },
-  { value: 2, title: 'Centralizar' },
-  { value: 1, title: 'Alinhar à direita' },
-  { value: 3, title: 'Justificar' },
-];
-
-const ALIGN_NAMES: Record<PBAlignment, string> = {
-  0: 'Esquerda',
-  1: 'Direita',
-  2: 'Centro',
-  3: 'Justificado',
-};
-
-function AlignIcon({ value }: { value: PBAlignment }) {
-  switch (value) {
-    case 0: return (
-      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
-        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
-        <rect x="0" y="4" width="8"  height="2" fill="currentColor"/>
-        <rect x="0" y="8" width="11" height="2" fill="currentColor"/>
-      </svg>
-    );
-    case 1: return (
-      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
-        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
-        <rect x="6" y="4" width="8"  height="2" fill="currentColor"/>
-        <rect x="3" y="8" width="11" height="2" fill="currentColor"/>
-      </svg>
-    );
-    case 2: return (
-      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
-        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
-        <rect x="3" y="4" width="8"  height="2" fill="currentColor"/>
-        <rect x="1" y="8" width="12" height="2" fill="currentColor"/>
-      </svg>
-    );
-    case 3: return (
-      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
-        <rect x="0" y="0" width="14" height="2" fill="currentColor"/>
-        <rect x="0" y="4" width="14" height="2" fill="currentColor"/>
-        <rect x="0" y="8" width="14" height="2" fill="currentColor"/>
-      </svg>
-    );
-  }
-}
+import { AlignPopover, AlignIcon, ALIGN_NAMES } from './AlignPopover';
 
 function AlignPicker({
   value,
@@ -57,54 +11,42 @@ function AlignPicker({
   label: string;
   onChange: (v: PBAlignment) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    function handleOutside(e: MouseEvent) {
-      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
-    }
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
-    }
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [open]);
+  function handleOpen() {
+    if (!btnRef.current) return;
+    if (anchor) { setAnchor(null); return; }
+    const rect = btnRef.current.getBoundingClientRect();
+    const popW = 148, popH = 200;
+    let x = rect.right - popW;
+    let y = rect.bottom + 4;
+    if (x < 0) x = rect.left;
+    if (y + popH > window.innerHeight) y = rect.top - popH - 4;
+    setAnchor({ x, y });
+  }
 
   return (
-    <div className="align-picker" ref={containerRef}>
+    <div className="align-picker">
       <button
+        ref={btnRef}
         type="button"
-        className={`align-picker-btn${open ? ' open' : ''}`}
+        className={`align-picker-btn${anchor ? ' open' : ''}`}
         title={`${label}: ${ALIGN_NAMES[value]}`}
         aria-label={`${label}: ${ALIGN_NAMES[value]}. Clique para alterar`}
         aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen(o => !o)}
+        aria-expanded={!!anchor}
+        onClick={handleOpen}
       >
         <AlignIcon value={value} />
       </button>
-      {open && (
-        <div className="align-popover" role="listbox">
-          {ALIGN_OPTS.map(opt => (
-            <button
-              key={opt.value}
-              type="button"
-              role="option"
-              aria-selected={value === opt.value}
-              className={`align-popover-opt${value === opt.value ? ' selected' : ''}`}
-              onClick={() => { onChange(opt.value); setOpen(false); }}
-            >
-              <AlignIcon value={opt.value} />
-              <span>{ALIGN_NAMES[opt.value]}</span>
-            </button>
-          ))}
-        </div>
+      {anchor && (
+        <AlignPopover
+          value={value}
+          onChange={v => { onChange(v); setAnchor(null); }}
+          onClose={() => setAnchor(null)}
+          anchor={anchor}
+        />
       )}
     </div>
   );
