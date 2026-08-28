@@ -25,6 +25,7 @@ Ferramenta web que gera código DataWindow a partir de definições de colunas, 
 ## Funcionalidades
 
 - Geração automática de `text(band=header)` e `column(band=detail)` com posições e larguras calculadas em unidades PowerBuilder (PBU)
+- **Grupos de Header**: crie grupos que abrangem múltiplas colunas; cada grupo gera um `text(band=header)` adicional acima dos headers normais, com título, alinhamento e geometria derivados automaticamente
 - **Importação de DataWindow** a partir de código colado ou arquivo `.srd` (UTF-8, UTF-16 LE/BE)
   - Extrai nome, cabeçalho, largura, X e alinhamentos dos objetos visuais
   - Preenche `MAX` automaticamente a partir do `type=` da definição: `char(N)` → MAX = N; tipos numéricos deixados em branco
@@ -32,12 +33,13 @@ Ferramenta web que gera código DataWindow a partir de definições de colunas, 
   - Preserva geometria original como modo `Custom`
 - **Editor visual de largura**: redimensione colunas arrastando a borda direita no Preview
 - **Modo Custom vs Auto**: colunas com largura manual ficam em modo `Custom`; duplo clique na borda restaura o cálculo automático
-- **Undo / Redo** para operações de resize (`Ctrl+Z` / `Ctrl+Y`)
+- **Undo / Redo** para resize, alinhamento e operações de grupo (`Ctrl+Z` / `Ctrl+Y`)
+- **Alinhamento diretamente no Preview**: clique em qualquer célula de header ou detalhe para alterar o alinhamento via popover
 - Alinhamento independente de cabeçalho (`H.Align`) e coluna (`D.Align`) por popover
 - Valores de mock configuráveis por coluna para simulação no Preview
 - Reordenação de colunas via arrastar e soltar
 - Configurações de constantes (`xStart`, `widthFactor`, `xGap`) via modal
-- Exportar/importar projeto como JSON (versões 1 e 2 suportadas)
+- Exportar/importar projeto como JSON (versões 1, 2 e 3 suportadas)
 - Persistência automática no `localStorage`
 
 ## Site

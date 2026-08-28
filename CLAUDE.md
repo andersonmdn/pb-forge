@@ -27,8 +27,15 @@ pb-forge is a **three-step browser tool** for PowerBuilder developers. It suppor
 3. **Preview** — visual DataWindow editor; user can drag column right-borders to resize
 4. **StepThree** — `generator.ts:generate()` produces PB markup; `exporter.ts` handles clipboard/download
 
-**Core type** (`src/types/index.ts`):
+**Core types** (`src/types/index.ts`):
 ```ts
+interface ColumnGroup {
+  id: string;
+  title: string;
+  columnIds: string[];   // IDs das Column abrangidas; geometria sempre derivada
+  alignment: PBAlignment; // do text(band=header) do grupo; padrão 2 (Center)
+}
+
 interface Column {
   id; name; header; maxChars;
   width: number | null;   // PBU — calculated or customWidth
@@ -55,22 +62,40 @@ interface Column {
 
 **State** lives entirely in `App.tsx`:
 - `columns: Column[]` — single source of truth; passed down as props + callbacks
-- `undoStack / redoStack: Column[][]` — tracks resize operations only; Ctrl+Z / Ctrl+Y
+- `groups: ColumnGroup[]` — list of group headers; passed to Preview and generator
+- `undoStack / redoStack: AppSnapshot[]` — `AppSnapshot = { columns, groups }`; tracks resize, alignment, and group operations; Ctrl+Z / Ctrl+Y
 - `config: CalculatorConfig` — `xStart`, `widthFactor`, `xGap`; persisted to localStorage
+- `pushSnapshot()` — call before any reversible mutation; snapshot includes both `columns` and `groups`
 
 **Resize interaction** (`Preview.tsx`):
 - Each `pb-cell` renders a `pb-resize-handle` div (5px wide, right edge)
-- `mousedown` on handle → calls `onColumnResizeStart()` (pushes to undo stack) + begins drag
+- `mousedown` on handle → calls `onColumnResizeStart()` (pushes snapshot) + begins drag
 - `mousemove` on `document` → converts CSS delta to PBU, calls `onColumnWidthChange(colId, pbu)`
 - `mouseup` → clears drag state; a tooltip shows the live PBU value during drag
 - Double-click on handle → calls `onColumnResetToAuto(colId)`
 
-**Persistence** (`src/lib/persistence.ts`): saves all Column fields except `width`/`x` to `localStorage['pb-forge-state']`. Recalculates on load. Fields absent from old saves default safely (`widthMode` absent → auto).
+**Alignment editing** (`Preview.tsx`):
+- Clicking a header or detail cell opens `AlignPopoverState` → renders an alignment popover
+- Popover cycles through `PBAlignment` values; calls `onColumnAlignmentChange(colId, field, value)`
+- `field` is `'textAlignment'` for header cells and `'columnAlignment'` for detail cells
+
+**Group band** (`Preview.tsx`):
+- When `groups.length > 0`, an extra "Grupo" band renders above the Header band
+- `computeGroupGeometry(group, columns)` derives X/width from the leftmost and rightmost member columns
+- Clicking a group cell opens `GroupEditPopover` (title, alignment, delete); calls `onGroupUpdate` / `onGroupDelete`
+
+**Persistence** (`src/lib/persistence.ts`): saves `{ columns, groups }` to `localStorage['pb-forge-state']`. Column fields saved exclude `width`/`x`. Recalculates on load. Fields absent from old saves default safely (`widthMode` absent → auto, `groups` absent → `[]`).
 
 **Export/Import** (`exporter.ts` / `importer.ts`):
-- Export produces `version: 2` JSON including `widthMode`, `customWidth`, and `customX`
-- Import accepts both version 1 (pre-v2, no widthMode → auto) and version 2
-- `generator.ts` is not modified — it already uses `col.width` directly
+- Export produces `version: 3` JSON including `widthMode`, `customWidth`, `customX`, and `groups[]`
+- Import accepts version 1 (no widthMode → auto), version 2 (no groups → `[]`), and version 3
+- `generator.ts` — `generate(columns, groups)` signature; when groups present, headers shift down to `DW_HEADER_Y_WITH_GROUP` to make room for the group band
+
+**Generator** (`src/lib/generator.ts`):
+- `generate(columns, groups = [])` — emits `[...groupTexts, ...headers, ...details].join('\n')`
+- `generateGroupText(group, columns)` — produces a `text(band=header)` at `y=DW_OBJ_Y` spanning the member columns; name derived via `toGroupName(title)` (lowercase, normalized, `_t` suffix); `font.weight="700"`
+- When groups exist, regular headers shift to `y=DW_HEADER_Y_WITH_GROUP` (accommodates the extra row)
+- `generator.ts` only `x`, `width`, `alignment`, `name`, and `header` are dynamic per column; all other PB attributes are hardcoded
 
 **App version** (`src/lib/version.ts`): single source of truth for `APP_VERSION`; consumed by `VersionBadge.tsx` (fixed bottom-right).
 
@@ -112,4 +137,4 @@ GitHub Actions (`.github/workflows/deploy.yml`) runs `npm ci && npm run build` o
 - Styling uses custom CSS properties (dark theme, Catppuccin-inspired) in `src/index.css` — no CSS framework.
 - TypeScript strict mode is on; avoid `any`.
 - `CalculatorConfig` constants can be changed by the user via the Settings modal; changes trigger a global `recalculate()`.
-- `generator.ts` emits hardcoded PB attributes (y, height, border, font, etc.) — only `x`, `width`, `alignment`, `name`, and `header` are dynamic.
+- `generator.ts` emits hardcoded PB attributes (y, height, border, font, etc.) — only `x`, `width`, `alignment`, `name`, and `header`/`text` are dynamic per object.
