@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { Column, PBAlignment, CalculatorConfig } from './types';
-import { recalculate } from './lib/calculator';
+import { recalculate, recalculateXPositions } from './lib/calculator';
 import { generate } from './lib/generator';
 import { saveState, loadState, clearState } from './lib/persistence';
 import { saveConfig, loadConfig } from './lib/config';
@@ -134,6 +134,12 @@ export default function App() {
     });
   }
 
+  function handleRecalculateX() {
+    setUndoStack(prev => [...prev, columns]);
+    setRedoStack([]);
+    setColumns(recalculate(recalculateXPositions(columns), config));
+  }
+
   function handleColumnResetToAuto(colId: string) {
     setUndoStack(prev => [...prev, columns]);
     setRedoStack([]);
@@ -225,6 +231,7 @@ export default function App() {
                 onDuplicateColumn={handleDuplicateColumn}
                 onColumnAlignmentChange={handleColumnAlignmentChange}
                 onColumnResetToAuto={(index) => handleColumnResetToAuto(columns[index].id)}
+                onRecalculateX={handleRecalculateX}
               />
               <Preview
                 columns={columns}

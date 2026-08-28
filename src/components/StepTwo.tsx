@@ -120,6 +120,7 @@ interface Props {
   onDuplicateColumn: (index: number) => void;
   onColumnAlignmentChange: (index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) => void;
   onColumnResetToAuto?: (index: number) => void;
+  onRecalculateX?: () => void;
 }
 
 export default function StepTwo({
@@ -132,6 +133,7 @@ export default function StepTwo({
   onDuplicateColumn,
   onColumnAlignmentChange,
   onColumnResetToAuto,
+  onRecalculateX,
 }: Props) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -230,6 +232,15 @@ export default function StepTwo({
         Arraste pelo ícone <span className="drag-hint">⋮⋮</span> para reordenar.
         Use <strong>⋮</strong> para adicionar, duplicar ou excluir colunas.
       </p>
+      <div className="step2-actions">
+        <button
+          className="btn-recalc-x"
+          title="Remove gaps entre colunas mantendo os Widths atuais."
+          onClick={onRecalculateX}
+        >
+          Recalcular X
+        </button>
+      </div>
       <div className="table-wrapper">
         <table>
           <thead>

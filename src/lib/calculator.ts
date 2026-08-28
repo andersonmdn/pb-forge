@@ -1,5 +1,24 @@
 import type { Column, CalculatorConfig } from '../types';
 
+export function recalculateXPositions(columns: Column[], gap: number = 0): Column[] {
+  let currentX: number | null = null;
+
+  return columns.map(col => {
+    if (col.width === null) return col;
+
+    if (currentX === null) {
+      currentX = col.x ?? 0;
+    }
+
+    const newX = currentX;
+    currentX = newX + col.width + gap;
+
+    if (col.widthMode !== 'custom') return col;
+
+    return { ...col, customX: newX };
+  });
+}
+
 export const DEFAULT_CONFIG: CalculatorConfig = {
   xStart: 73,
   widthFactor: 47,

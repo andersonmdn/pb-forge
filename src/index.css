@@ -691,6 +691,28 @@ tfoot td {
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
+.step2-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.btn-recalc-x {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-recalc-x:hover {
+  background: var(--surface1);
+  color: var(--text);
+}
+
 /* Name input (editable) */
 .input-name {
   width: 100%;
