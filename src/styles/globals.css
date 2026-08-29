@@ -104,6 +104,24 @@ textarea:focus {
   font-size: 12px;
 }
 
+/* === Designer Shell: viewport fixa ======================================== */
+.container--designer {
+  height: 100dvh;
+  padding-top: 16px;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.container--designer .subtitle {
+  display: none;
+}
+
+.container--designer .toolbar {
+  margin-bottom: 8px;
+}
+
 /* Version badge */
 .version-badge {
   position: fixed;

@@ -164,3 +164,16 @@
 .designer-actions-dropdown-item:hover {
   background: var(--surface2);
 }
+
+/* === Shell overrides: viewport fixa ====================================== */
+.container--designer .designer {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 0;
+  overflow: hidden;
+}
+
+.container--designer .designer-body {
+  flex: 1;
+  min-height: 0;
+}

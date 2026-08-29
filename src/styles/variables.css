@@ -27,4 +27,8 @@
   --success-text: #a6e3a1;
   --obj-group: #f9e2af;
   --obj-row: #cba6f7;
+  /* Scrollbars */
+  --sb-track: transparent;
+  --sb-thumb: var(--border);
+  --sb-thumb-hover: var(--text-muted);
 }

@@ -3,6 +3,7 @@
 @import "./globals.css";
 
 /* Componentes reutilizáveis */
+@import "./components/scrollbars.css";
 @import "./components/messages.css";
 @import "./components/buttons.css";
 @import "./components/inputs.css";

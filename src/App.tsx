@@ -53,7 +53,7 @@ export default function App() {
   }
 
   return (
-    <div className="container">
+    <div className={`container${activeView === 'designer' ? ' container--designer' : ''}`}>
       <h1>PB Forge</h1>
       <p className="subtitle">
         Cole os nomes das colunas e receba o código DataWindow gerado automaticamente — pronto para colar no PowerBuilder.

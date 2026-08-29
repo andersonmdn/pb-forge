@@ -1,0 +1,52 @@
+/* ── Scrollbars personalizados ──────────────────────────────────────────── */
+/*
+ * Regra centralizada: altere as variáveis --sb-* em variables.css para
+ * ajustar a aparência de todos os scrollbars simultaneamente.
+ */
+
+/* Elementos scrolláveis da aplicação */
+.designer-layers-body,
+.designer-properties-body,
+.dc-wrap,
+.designer-prop-members {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) var(--sb-track);
+}
+
+/* Chromium / WebKit ──────────────────────────────────────────────────────── */
+
+.designer-layers-body::-webkit-scrollbar,
+.designer-properties-body::-webkit-scrollbar,
+.dc-wrap::-webkit-scrollbar,
+.designer-prop-members::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.designer-layers-body::-webkit-scrollbar-track,
+.designer-properties-body::-webkit-scrollbar-track,
+.dc-wrap::-webkit-scrollbar-track,
+.designer-prop-members::-webkit-scrollbar-track {
+  background: var(--sb-track);
+}
+
+.designer-layers-body::-webkit-scrollbar-thumb,
+.designer-properties-body::-webkit-scrollbar-thumb,
+.dc-wrap::-webkit-scrollbar-thumb,
+.designer-prop-members::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border-radius: 3px;
+}
+
+.designer-layers-body::-webkit-scrollbar-thumb:hover,
+.designer-properties-body::-webkit-scrollbar-thumb:hover,
+.dc-wrap::-webkit-scrollbar-thumb:hover,
+.designer-prop-members::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-thumb-hover);
+}
+
+/* Canto onde scrollbars horizontal e vertical se encontram no canvas */
+.dc-wrap::-webkit-scrollbar-corner {
+  background: var(--bg);
+}
