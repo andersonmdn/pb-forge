@@ -1173,6 +1173,65 @@ tfoot td {
   color: var(--accent);
 }
 
+/* ── W/X toggle column ───────────────────────────────────────────────────── */
+
+.th-width-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.th-dim-collapsed {
+  width: 44px;
+  text-align: center !important;
+  padding: 8px 4px !important;
+}
+
+.td-dim-collapsed {
+  width: 44px;
+  background: color-mix(in srgb, var(--surface2) 70%, transparent);
+}
+
+tbody tr:hover .td-dim-collapsed {
+  background: var(--surface2);
+}
+
+.dim-toggle-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 1px 5px;
+  line-height: 1.5;
+  transition: color 0.1s, border-color 0.1s, background 0.1s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dim-toggle-btn:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.dim-toggle-expand {
+  border-color: var(--border);
+  font-size: 11px;
+}
+
+/* ── Alignment exception highlight ──────────────────────────────────────── */
+
+.td-align--exception {
+  background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+}
+
+tbody tr:hover .td-align--exception {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface2)) !important;
+}
+
 /* ── Version badge ───────────────────────────────────────────────────────── */
 
 .version-badge {

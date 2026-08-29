@@ -99,6 +99,7 @@ export default function StepTwo({
 
   const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
   const [openGroupMenuId, setOpenGroupMenuId] = useState<string | null>(null);
+  const [showDimensions, setShowDimensions] = useState(false);
 
   useEffect(() => {
     if (openMenuIndex === null) return;
@@ -267,8 +268,19 @@ export default function StepTwo({
               <th>Name (SQL)</th>
               <th>Header</th>
               <th className="text-right">Máx.</th>
-              <th className="text-right col-sep" title="Calculado automaticamente">Width</th>
-              <th className="text-right" title="Posição X calculada automaticamente">X</th>
+              {showDimensions ? (
+                <>
+                  <th className="text-right col-sep th-width-hdr" title="Width em PBU">
+                    <button className="dim-toggle-btn" title="Ocultar" onClick={() => setShowDimensions(false)}>◂</button>
+                    Width
+                  </th>
+                  <th className="text-right" title="Posição X em PBU">X</th>
+                </>
+              ) : (
+                <th className="col-sep th-dim-collapsed" title="Mostrar Width e X">
+                  <button className="dim-toggle-btn dim-toggle-expand" onClick={() => setShowDimensions(true)}>W/X ▸</button>
+                </th>
+              )}
               <th>Valor</th>
               <th className="col-sep th-align" title="Alinhamento do text( — gerado no markup">H.Align</th>
               <th className="th-align" title="Alinhamento do column( — gerado no markup">D.Align</th>
@@ -327,21 +339,27 @@ export default function StepTwo({
                     onPaste={e => handlePaste(e, index, 'maxChars')}
                   />
                 </td>
-                <td className="td-calc td-width col-sep">
-                  {col.widthMode === 'custom' && col.customWidth !== undefined ? (
-                    <span className="width-custom">
-                      <span className="width-custom-label">✦ {col.customWidth}</span>
-                      <button
-                        className="width-reset-btn"
-                        title="Restaurar largura automática"
-                        onClick={() => onColumnResetToAuto?.(index)}
-                      >↺</button>
-                    </span>
-                  ) : (
-                    col.width ?? '—'
-                  )}
-                </td>
-                <td className="td-calc td-x">{col.x ?? '—'}</td>
+                {showDimensions ? (
+                  <>
+                    <td className="td-calc td-width col-sep">
+                      {col.widthMode === 'custom' && col.customWidth !== undefined ? (
+                        <span className="width-custom">
+                          <span className="width-custom-label">✦ {col.customWidth}</span>
+                          <button
+                            className="width-reset-btn"
+                            title="Restaurar largura automática"
+                            onClick={() => onColumnResetToAuto?.(index)}
+                          >↺</button>
+                        </span>
+                      ) : (
+                        col.width ?? '—'
+                      )}
+                    </td>
+                    <td className="td-calc td-x">{col.x ?? '—'}</td>
+                  </>
+                ) : (
+                  <td className="td-dim-collapsed col-sep" />
+                )}
                 <td className="td-mock">
                   <input
                     type="text"
@@ -352,14 +370,14 @@ export default function StepTwo({
                     onPaste={e => handlePaste(e, index, 'mockValue')}
                   />
                 </td>
-                <td className="td-align td-halign col-sep">
+                <td className={`td-align td-halign col-sep${(col.textAlignment ?? 2) !== 2 ? ' td-align--exception' : ''}`}>
                   <AlignPicker
                     value={col.textAlignment ?? 2}
                     label="H.Align"
                     onChange={v => onColumnAlignmentChange(index, 'textAlignment', v)}
                   />
                 </td>
-                <td className="td-align td-dalign">
+                <td className={`td-align td-dalign${(col.columnAlignment ?? 0) !== 0 ? ' td-align--exception' : ''}`}>
                   <AlignPicker
                     value={col.columnAlignment ?? 0}
                     label="D.Align"
@@ -414,7 +432,7 @@ export default function StepTwo({
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={11}>
+              <td colSpan={showDimensions ? 11 : 10}>
                 <button className="btn-add-footer" onClick={() => onAddColumn(columns.length)}>
                   ⊕ Adicionar coluna
                 </button>
