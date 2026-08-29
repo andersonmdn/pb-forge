@@ -254,8 +254,7 @@ export default function App() {
     <div className="container">
       <h1>PB Forge</h1>
       <p className="subtitle">
-        Gera automaticamente <code>text(band=header)</code> e{' '}
-        <code>column(band=detail)</code> a partir de uma lista de colunas.
+        Cole os nomes das colunas e receba o código DataWindow gerado automaticamente — pronto para colar no PowerBuilder.
       </p>
 
       <Toolbar
