@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType, PBAlignment } from '../types';
-import { computeGroupGeometry, DW_OBJ_Y, DW_OBJ_HEIGHT, DW_HEADER_Y_WITH_GROUP } from '../lib/dw-coords';
-import ConfirmDialog from './ConfirmDialog';
+import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType, PBAlignment } from '../../types';
+import { computeGroupGeometry, DW_OBJ_Y, DW_OBJ_HEIGHT, DW_HEADER_Y_WITH_GROUP } from '../../lib/dw-coords';
+import ConfirmDialog from '../ConfirmDialog';
 
 const ALIGN_OPTIONS: { value: PBAlignment; label: string }[] = [
   { value: 0, label: 'Esquerda' },

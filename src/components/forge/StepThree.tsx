@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { copyToClipboard, downloadAsText } from '../lib/exporter';
+import { copyToClipboard, downloadAsText } from '../../lib/exporter';
 
 interface Props {
   result: string;

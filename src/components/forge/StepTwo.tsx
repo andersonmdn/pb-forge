@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import type { Column, ColumnGroup, PBAlignment } from '../types';
-import { AlignPopover, AlignIcon, ALIGN_NAMES } from './AlignPopover';
-import ConfirmDialog from './ConfirmDialog';
+import type { Column, ColumnGroup, PBAlignment } from '../../types';
+import { AlignPopover, AlignIcon, ALIGN_NAMES } from '../AlignPopover';
+import ConfirmDialog from '../ConfirmDialog';
 
 function AlignPicker({
   value,

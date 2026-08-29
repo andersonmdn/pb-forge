@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import type { CompanyProfile } from '../analyzer/types';
-import { DEFAULT_ANALYZER_CONFIG } from '../analyzer/types';
-import type { WorkerOutMessage } from '../analyzer/worker-protocol';
-import { FrequencyBar } from './analyzer/FrequencyBar';
-import { DistributionCard } from './analyzer/DistributionCard';
-import { PatternCard } from './analyzer/PatternCard';
-import { ProgressView } from './analyzer/ProgressView';
-import AnalyzerWorker from '../analyzer/worker.ts?worker';
+import type { CompanyProfile } from '../../analyzer/types';
+import { DEFAULT_ANALYZER_CONFIG } from '../../analyzer/types';
+import type { WorkerOutMessage } from '../../analyzer/worker-protocol';
+import { FrequencyBar } from './FrequencyBar';
+import { DistributionCard } from './DistributionCard';
+import { PatternCard } from './PatternCard';
+import { ProgressView } from './ProgressView';
+import AnalyzerWorker from '../../analyzer/worker.ts?worker';
 
 type ViewState = 'idle' | 'analyzing' | 'done' | 'error';
 

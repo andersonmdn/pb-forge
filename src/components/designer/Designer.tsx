@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType, PBAlignment } from '../types';
-import { computeGroupGeometry } from '../lib/dw-coords';
+import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType, PBAlignment } from '../../types';
+import { computeGroupGeometry } from '../../lib/dw-coords';
 import DesignerCanvas from './DesignerCanvas';
 import DesignerLayers from './DesignerLayers';
 import DesignerProperties from './DesignerProperties';

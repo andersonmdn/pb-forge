@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import type { Column, ImportResult } from '../types';
-import { parseColumns } from '../lib/parser';
-import { importFromText, importFromFile } from '../lib/dw-column-importer';
-import type { ImportOptions } from '../lib/dw-column-importer';
+import type { Column, ImportResult } from '../../types';
+import { parseColumns } from '../../lib/parser';
+import { importFromText, importFromFile } from '../../lib/dw-column-importer';
+import type { ImportOptions } from '../../lib/dw-column-importer';
 
 type Tab = 'names' | 'code' | 'srd';
 

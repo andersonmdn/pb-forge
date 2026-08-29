@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { importFromText, importFromFile } from '../lib/dw-column-importer';
-import type { Column, ColumnGroup, DWText, DesignerRow } from '../types';
+import { importFromText, importFromFile } from '../../lib/dw-column-importer';
+import type { Column, ColumnGroup, DWText, DesignerRow } from '../../types';
 
 interface Props {
   onImport: (data: { columns: Column[]; groups: ColumnGroup[]; texts: DWText[]; rows: DesignerRow[] }) => void;

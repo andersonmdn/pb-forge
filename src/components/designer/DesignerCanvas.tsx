@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType } from '../types';
+import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType } from '../../types';
 import {
   DW_SCALE_X, DW_SCALE_Y,
   DW_OBJ_Y, DW_OBJ_HEIGHT, DW_HEADER_Y_WITH_GROUP, DW_MIN_COLUMN_WIDTH,
   computeGroupGeometry,
-} from '../lib/dw-coords';
+} from '../../lib/dw-coords';
 
 type DragKind = 'column-detail' | 'column-header' | 'group' | 'text' | 'row';
 type ResizeKind = 'column-detail' | 'column-header' | 'group' | 'text' | 'row';

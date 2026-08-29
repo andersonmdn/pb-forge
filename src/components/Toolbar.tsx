@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Column, ColumnGroup, DWText, DesignerRow } from '../types';
 import { exportProject } from '../lib/exporter';
-import { readProjectFile } from '../lib/importer';
+import { readProjectFile } from '../lib/project-io';
 import ConfirmDialog from './ConfirmDialog';
 
 type ActiveView = 'forge' | 'analyzer' | 'designer';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType } from '../types';
+import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType } from '../../types';
 
 interface Props {
   columns: Column[];
