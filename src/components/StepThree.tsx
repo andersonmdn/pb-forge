@@ -30,7 +30,7 @@ export default function StepThree({ result }: Props) {
       <h2>Código DataWindow</h2>
       {result ? (
         <>
-          <textarea id="result-output" readOnly spellCheck={false} value={result} />
+          <textarea id="result-output" readOnly spellCheck={false} value={result} aria-label="Código DataWindow gerado" />
           <div className="btn-row">
             <button
               className={`btn ${copied ? 'btn-success' : 'btn-primary'}`}

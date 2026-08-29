@@ -14,6 +14,7 @@ interface Props {
 export function GroupEditPopover({ group, anchor, onTitleChange, onAlignmentChange, onDelete, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [title, setTitle] = useState(group.title);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
@@ -38,10 +39,12 @@ export function GroupEditPopover({ group, anchor, onTitleChange, onAlignmentChan
   }
 
   function handleDelete() {
-    if (window.confirm(`Excluir o grupo "${group.title}"? As colunas não serão removidas.`)) {
-      onDelete();
-      onClose();
-    }
+    setConfirmDelete(true);
+  }
+
+  function handleConfirmDelete() {
+    onDelete();
+    onClose();
   }
 
   // Ajusta posição para não sair da viewport
@@ -90,13 +93,25 @@ export function GroupEditPopover({ group, anchor, onTitleChange, onAlignmentChan
       </div>
 
       <div className="group-edit-popover-footer">
-        <button
-          type="button"
-          className="group-edit-delete-btn"
-          onClick={handleDelete}
-        >
-          Excluir grupo
-        </button>
+        {confirmDelete ? (
+          <div className="group-edit-confirm">
+            <span className="group-edit-confirm-msg">Excluir grupo?</span>
+            <button type="button" className="group-edit-delete-btn" onClick={handleConfirmDelete}>
+              Excluir
+            </button>
+            <button type="button" className="btn btn-secondary group-edit-cancel-btn" onClick={() => setConfirmDelete(false)}>
+              Cancelar
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="group-edit-delete-btn"
+            onClick={handleDelete}
+          >
+            Excluir grupo
+          </button>
+        )}
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import StepTwo from './components/StepTwo';
 import StepThree from './components/StepThree';
 import Preview from './components/Preview';
 import SettingsModal from './components/SettingsModal';
+import ConfirmDialog from './components/ConfirmDialog';
 import VersionBadge from './components/VersionBadge';
 import { PatternAnalyzer } from './components/PatternAnalyzer';
 import './index.css';
@@ -28,6 +29,7 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [config, setConfig] = useState<CalculatorConfig>(() => loadConfig());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmNew, setConfirmNew] = useState(false);
   const [importLabel, setImportLabel] = useState('');
   const [undoStack, setUndoStack] = useState<AppSnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<AppSnapshot[]>([]);
@@ -138,7 +140,14 @@ export default function App() {
   }
 
   function handleNewProject() {
-    if (columns.length > 0 && !window.confirm('Descartar o projeto atual e começar do zero?')) return;
+    if (columns.length > 0) { setConfirmNew(true); return; }
+    clearState();
+    setColumns([]);
+    setGroups([]);
+  }
+
+  function handleConfirmNew() {
+    setConfirmNew(false);
     clearState();
     setColumns([]);
     setGroups([]);
@@ -272,6 +281,15 @@ export default function App() {
         config={config}
         onSave={handleSaveConfig}
         onClose={() => setSettingsOpen(false)}
+      />
+      <ConfirmDialog
+        open={confirmNew}
+        title="Novo projeto"
+        message="Descartar o projeto atual e começar do zero?"
+        confirmLabel="Descartar"
+        cancelLabel="Cancelar"
+        onConfirm={handleConfirmNew}
+        onCancel={() => setConfirmNew(false)}
       />
 
       {activeView === 'analyzer' ? (

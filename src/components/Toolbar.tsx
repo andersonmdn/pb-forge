@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { Column, ColumnGroup } from '../types';
 import { exportProject } from '../lib/exporter';
 import { readProjectFile } from '../lib/importer';
+import ConfirmDialog from './ConfirmDialog';
 
 type ActiveView = 'forge' | 'analyzer';
 
@@ -15,16 +16,25 @@ interface Props {
   onOpenSettings: () => void;
 }
 
+type DialogState =
+  | { type: 'confirm-import' }
+  | { type: 'alert'; message: string }
+  | null;
+
 export default function Toolbar({ columns, groups, activeView, onViewChange, onNew, onImport, onOpenSettings }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
 
   function handleImportClick() {
-    if (
-      columns.length > 0 &&
-      !window.confirm('Substituir o projeto atual pelo arquivo importado?')
-    ) {
+    if (columns.length > 0) {
+      setDialog({ type: 'confirm-import' });
       return;
     }
+    fileInputRef.current?.click();
+  }
+
+  function handleConfirmImport() {
+    setDialog(null);
     fileInputRef.current?.click();
   }
 
@@ -36,7 +46,7 @@ export default function Toolbar({ columns, groups, activeView, onViewChange, onN
       const result = await readProjectFile(file);
       onImport(result);
     } catch (err) {
-      alert((err as Error).message);
+      setDialog({ type: 'alert', message: (err as Error).message });
     }
   }
 
@@ -89,6 +99,24 @@ export default function Toolbar({ columns, groups, activeView, onViewChange, onN
         accept=".json"
         style={{ display: 'none' }}
         onChange={handleFileChange}
+      />
+
+      <ConfirmDialog
+        open={dialog?.type === 'confirm-import'}
+        title="Importar projeto"
+        message="Substituir o projeto atual pelo arquivo importado?"
+        confirmLabel="Importar"
+        cancelLabel="Cancelar"
+        onConfirm={handleConfirmImport}
+        onCancel={() => setDialog(null)}
+      />
+      <ConfirmDialog
+        open={dialog?.type === 'alert'}
+        title="Erro ao importar"
+        message={dialog?.type === 'alert' ? dialog.message : ''}
+        confirmLabel="Fechar"
+        onConfirm={() => setDialog(null)}
+        onCancel={() => setDialog(null)}
       />
     </div>
   );

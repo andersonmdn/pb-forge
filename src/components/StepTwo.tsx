@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import type { Column, ColumnGroup, PBAlignment } from '../types';
 import { AlignPopover, AlignIcon, ALIGN_NAMES } from './AlignPopover';
+import ConfirmDialog from './ConfirmDialog';
 
 function AlignPicker({
   value,
@@ -100,6 +101,7 @@ export default function StepTwo({
   const [groupForm, setGroupForm] = useState<GroupFormState | null>(null);
   const [openGroupMenuId, setOpenGroupMenuId] = useState<string | null>(null);
   const [showDimensions, setShowDimensions] = useState(false);
+  const [pendingDeleteGroupId, setPendingDeleteGroupId] = useState<string | null>(null);
 
   useEffect(() => {
     if (openMenuIndex === null) return;
@@ -235,9 +237,15 @@ export default function StepTwo({
   }
 
   function handleGroupDelete(id: string) {
-    if (!window.confirm('Excluir este grupo? As colunas não serão removidas.')) return;
-    onGroupDelete(id);
-    setOpenGroupMenuId(null);
+    setPendingDeleteGroupId(id);
+  }
+
+  function handleConfirmGroupDelete() {
+    if (pendingDeleteGroupId) {
+      onGroupDelete(pendingDeleteGroupId);
+      setOpenGroupMenuId(null);
+    }
+    setPendingDeleteGroupId(null);
   }
 
   return (
@@ -566,6 +574,16 @@ export default function StepTwo({
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={pendingDeleteGroupId !== null}
+        title="Excluir grupo"
+        message="Excluir este grupo? As colunas não serão removidas."
+        confirmLabel="Excluir"
+        cancelLabel="Cancelar"
+        onConfirm={handleConfirmGroupDelete}
+        onCancel={() => setPendingDeleteGroupId(null)}
+      />
     </div>
   );
 }
