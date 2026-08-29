@@ -56,45 +56,54 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
             <label htmlFor="cfg-xstart">
               X inicial — <code>X_START</code>
             </label>
-            <input
-              id="cfg-xstart"
-              type="number"
-              className="input-cfg"
-              value={draft.xStart}
-              min={0}
-              onChange={e => handleChange('xStart', e.target.value)}
-            />
-            <span className="settings-default">Padrão: {DEFAULT_CONFIG.xStart}</span>
+            <div className="settings-input-row">
+              <input
+                id="cfg-xstart"
+                type="number"
+                className="input-cfg"
+                value={draft.xStart}
+                min={0}
+                onChange={e => handleChange('xStart', e.target.value)}
+              />
+              <span className="settings-unit">PBU</span>
+            </div>
+            <span className="settings-default">Padrão: {DEFAULT_CONFIG.xStart} PBU · Posição X onde a primeira coluna começa</span>
           </div>
 
           <div className="settings-field">
             <label htmlFor="cfg-widthfactor">
               Fator de largura — <code>WIDTH_FACTOR</code>
             </label>
-            <input
-              id="cfg-widthfactor"
-              type="number"
-              className="input-cfg"
-              value={draft.widthFactor}
-              min={1}
-              onChange={e => handleChange('widthFactor', e.target.value)}
-            />
-            <span className="settings-default">Padrão: {DEFAULT_CONFIG.widthFactor}</span>
+            <div className="settings-input-row">
+              <input
+                id="cfg-widthfactor"
+                type="number"
+                className="input-cfg"
+                value={draft.widthFactor}
+                min={1}
+                onChange={e => handleChange('widthFactor', e.target.value)}
+              />
+              <span className="settings-unit">PBU/char</span>
+            </div>
+            <span className="settings-default">Padrão: {DEFAULT_CONFIG.widthFactor} PBU/char · Largura = max(header, maxChars) × fator</span>
           </div>
 
           <div className="settings-field">
             <label htmlFor="cfg-xgap">
               Espaçamento entre colunas — <code>X_GAP</code>
             </label>
-            <input
-              id="cfg-xgap"
-              type="number"
-              className="input-cfg"
-              value={draft.xGap}
-              min={0}
-              onChange={e => handleChange('xGap', e.target.value)}
-            />
-            <span className="settings-default">Padrão: {DEFAULT_CONFIG.xGap}</span>
+            <div className="settings-input-row">
+              <input
+                id="cfg-xgap"
+                type="number"
+                className="input-cfg"
+                value={draft.xGap}
+                min={0}
+                onChange={e => handleChange('xGap', e.target.value)}
+              />
+              <span className="settings-unit">PBU</span>
+            </div>
+            <span className="settings-default">Padrão: {DEFAULT_CONFIG.xGap} PBU · Espaço extra entre colunas consecutivas</span>
           </div>
         </div>
 

@@ -251,13 +251,15 @@ export default function StepTwo({
         Use <strong>⋮</strong> para adicionar, duplicar ou excluir colunas.
       </p>
       <div className="step2-actions">
-        <button
-          className="btn-recalc-x"
-          title="Remove gaps entre colunas mantendo os Widths atuais."
-          onClick={onRecalculateX}
-        >
-          Recalcular X
-        </button>
+        <div className="recalc-x-wrap">
+          <button
+            className="btn-recalc-x"
+            onClick={onRecalculateX}
+          >
+            Recalcular X
+          </button>
+          <span className="recalc-x-hint">Remove gaps entre colunas mantendo as larguras atuais</span>
+        </div>
       </div>
       <div className="table-wrapper">
         <table>
