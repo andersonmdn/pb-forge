@@ -372,7 +372,7 @@ export default function DesignerProperties({
         <div className="designer-properties">
           <div className="designer-properties-header">Propriedades</div>
           <div className="designer-properties-body">
-            <span className="designer-prop-type-badge">Texto</span>
+            <span className="designer-prop-type-badge designer-prop-type-badge--text">Texto</span>
 
             <div className="designer-prop-group">
               <label className="designer-prop-label">Texto</label>
@@ -510,7 +510,7 @@ export default function DesignerProperties({
         <div className="designer-properties">
           <div className="designer-properties-header">Propriedades</div>
           <div className="designer-properties-body">
-            <span className="designer-prop-type-badge">Linha</span>
+            <span className="designer-prop-type-badge designer-prop-type-badge--row">Linha</span>
 
             <div className="designer-prop-group">
               <label className="designer-prop-label">Banda</label>
@@ -579,7 +579,7 @@ export default function DesignerProperties({
         <div className="designer-properties">
           <div className="designer-properties-header">Propriedades</div>
           <div className="designer-properties-body">
-            <span className="designer-prop-type-badge">Grupo</span>
+            <span className="designer-prop-type-badge designer-prop-type-badge--group">Grupo</span>
 
             <div className="designer-prop-group">
               <label className="designer-prop-label">Título</label>
@@ -707,7 +707,7 @@ export default function DesignerProperties({
       <div className="designer-properties">
         <div className="designer-properties-header">Propriedades</div>
         <div className="designer-properties-body">
-          <span className="designer-prop-type-badge">Coluna</span>
+          <span className="designer-prop-type-badge designer-prop-type-badge--column">Coluna</span>
 
           <div className="designer-prop-group">
             <label className="designer-prop-label">Nome</label>

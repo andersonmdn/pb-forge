@@ -118,3 +118,39 @@
   opacity: 0.45;
   font-style: italic;
 }
+
+/* ── Object-type color identity ───────────────────────────────────── */
+
+.designer-layer-item--type-column .designer-layer-item-icon {
+  color: var(--accent);
+  opacity: 1;
+}
+.designer-layer-item--type-group .designer-layer-item-icon {
+  color: var(--obj-group);
+  opacity: 1;
+}
+.designer-layer-item--type-text .designer-layer-item-icon {
+  color: var(--success-color);
+  opacity: 1;
+}
+.designer-layer-item--type-row .designer-layer-item-icon {
+  color: var(--obj-row);
+  opacity: 1;
+}
+
+.designer-layer-item--type-column .designer-layer-item-badge {
+  color: var(--accent);
+  background: rgba(137, 180, 250, 0.1);
+}
+.designer-layer-item--type-group .designer-layer-item-badge {
+  color: var(--obj-group);
+  background: rgba(249, 226, 175, 0.1);
+}
+.designer-layer-item--type-text .designer-layer-item-badge {
+  color: var(--success-color);
+  background: rgba(166, 227, 161, 0.1);
+}
+.designer-layer-item--type-row .designer-layer-item-badge {
+  color: var(--obj-row);
+  background: rgba(203, 166, 247, 0.1);
+}

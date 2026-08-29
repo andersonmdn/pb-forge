@@ -121,6 +121,7 @@
 
 .designer-panel-toggle--active {
   opacity: 1;
+  color: var(--accent);
 }
 
 .designer-panel-toggle:hover {

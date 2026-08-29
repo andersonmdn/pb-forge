@@ -73,7 +73,7 @@ export default function DesignerLayers({
             return (
               <div
                 key={group.id}
-                className={`designer-layer-item${isSelected ? ' designer-layer-item--selected' : ''}`}
+                className={`designer-layer-item designer-layer-item--type-group${isSelected ? ' designer-layer-item--selected' : ''}`}
                 onClick={() => onSelect(group.id, 'group')}
                 title={`Grupo: ${group.title} (${count} coluna${count !== 1 ? 's' : ''})`}
               >
@@ -89,7 +89,7 @@ export default function DesignerLayers({
             return (
               <div
                 key={col.id}
-                className={`designer-layer-item${isSelected ? ' designer-layer-item--selected' : ''}`}
+                className={`designer-layer-item designer-layer-item--type-column${isSelected ? ' designer-layer-item--selected' : ''}`}
                 onClick={() => onSelect(col.id, 'column')}
                 title={col.header || '(sem header)'}
               >
@@ -106,7 +106,7 @@ export default function DesignerLayers({
             return (
               <div
                 key={t.id}
-                className={`designer-layer-item${isSelected ? ' designer-layer-item--selected' : ''}`}
+                className={`designer-layer-item designer-layer-item--type-text${isSelected ? ' designer-layer-item--selected' : ''}`}
                 onClick={() => onSelect(t.id, 'text')}
                 title={t.text || '(sem texto)'}
               >
@@ -122,7 +122,7 @@ export default function DesignerLayers({
             return (
               <div
                 key={r.id}
-                className={`designer-layer-item${isSelected ? ' designer-layer-item--selected' : ''}`}
+                className={`designer-layer-item designer-layer-item--type-row${isSelected ? ' designer-layer-item--selected' : ''}`}
                 onClick={() => onSelect(r.id, 'row')}
                 title={`Linha Y=${r.y} H=${r.height}`}
               >
@@ -151,6 +151,7 @@ export default function DesignerLayers({
                 key={col.id}
                 className={[
                   'designer-layer-item',
+                  'designer-layer-item--type-column',
                   isSelected ? 'designer-layer-item--selected' : '',
                   isDragOver ? 'designer-layer-item--drag-over' : '',
                   col.width === null ? 'designer-layer-item--invalid' : '',
@@ -178,7 +179,7 @@ export default function DesignerLayers({
             return (
               <div
                 key={t.id}
-                className={`designer-layer-item${isSelected ? ' designer-layer-item--selected' : ''}`}
+                className={`designer-layer-item designer-layer-item--type-text${isSelected ? ' designer-layer-item--selected' : ''}`}
                 onClick={() => onSelect(t.id, 'text')}
                 title={t.text || '(sem texto)'}
               >
@@ -194,7 +195,7 @@ export default function DesignerLayers({
             return (
               <div
                 key={r.id}
-                className={`designer-layer-item${isSelected ? ' designer-layer-item--selected' : ''}`}
+                className={`designer-layer-item designer-layer-item--type-row${isSelected ? ' designer-layer-item--selected' : ''}`}
                 onClick={() => onSelect(r.id, 'row')}
                 title={`Linha Y=${r.y} H=${r.height}`}
               >

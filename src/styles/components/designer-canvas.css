@@ -135,7 +135,7 @@
 .dc-obj--text {
   background: rgba(166, 227, 161, 0.18);
   color: #000;
-  border: 1px dashed #4caf50;
+  border: 1px dashed #a6e3a1;
 }
 
 .dc-obj--text-detail {
@@ -150,22 +150,22 @@
   position: absolute;
   left: 0;
   right: 0;
-  background: rgba(137, 180, 250, 0.07);
-  border-top: 1px dashed rgba(137, 180, 250, 0.35);
-  border-bottom: 1px dashed rgba(137, 180, 250, 0.35);
+  background: rgba(203, 166, 247, 0.07);
+  border-top: 1px dashed rgba(203, 166, 247, 0.35);
+  border-bottom: 1px dashed rgba(203, 166, 247, 0.35);
   z-index: 0;
   cursor: ns-resize;
 }
 
 .dc-row-guide:hover {
-  background: rgba(137, 180, 250, 0.13);
-  border-color: rgba(137, 180, 250, 0.6);
+  background: rgba(203, 166, 247, 0.13);
+  border-color: rgba(203, 166, 247, 0.6);
 }
 
 .dc-row-guide--selected {
-  background: rgba(137, 180, 250, 0.18);
-  border-color: rgba(137, 180, 250, 0.75);
-  outline: 1px solid rgba(137, 180, 250, 0.45);
+  background: rgba(203, 166, 247, 0.18);
+  border-color: rgba(203, 166, 247, 0.75);
+  outline: 1px solid rgba(203, 166, 247, 0.45);
   outline-offset: -1px;
 }
 
@@ -175,7 +175,7 @@
   right: 4px;
   font-family: Tahoma, sans-serif;
   font-size: 9px;
-  color: rgba(137, 180, 250, 0.75);
+  color: rgba(203, 166, 247, 0.75);
   pointer-events: none;
   user-select: none;
 }
@@ -190,7 +190,7 @@
 }
 
 .dc-row-guide-handle-s:hover {
-  background: rgba(137, 180, 250, 0.35);
+  background: rgba(203, 166, 247, 0.35);
 }
 
 .dc-obj:hover {

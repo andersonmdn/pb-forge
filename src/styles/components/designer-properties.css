@@ -147,6 +147,25 @@
   color: var(--success-color);
 }
 
+/* ── Type badge variants ──────────────────────────────────────────── */
+
+.designer-prop-type-badge--column {
+  background: rgba(137, 180, 250, 0.12);
+  color: var(--accent);
+}
+.designer-prop-type-badge--group {
+  background: rgba(249, 226, 175, 0.12);
+  color: var(--obj-group);
+}
+.designer-prop-type-badge--text {
+  background: rgba(166, 227, 161, 0.12);
+  color: var(--success-color);
+}
+.designer-prop-type-badge--row {
+  background: rgba(203, 166, 247, 0.12);
+  color: var(--obj-row);
+}
+
 .designer-prop-members {
   display: flex;
   flex-direction: column;
