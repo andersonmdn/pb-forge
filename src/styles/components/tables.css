@@ -1,0 +1,113 @@
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.text-right {
+  text-align: right !important;
+}
+
+tbody tr:hover {
+  background: var(--surface2);
+}
+
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.td-num {
+  color: var(--text-muted);
+  width: 32px;
+  text-align: center;
+}
+
+.td-name {
+  width: 200px;
+}
+
+.td-name code {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.td-header {
+  min-width: 240px;
+}
+
+.td-max {
+  width: 100px;
+}
+
+.td-calc {
+  width: 80px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-family: 'Consolas', monospace;
+  font-size: 13px;
+}
+
+td.td-calc {
+  background: color-mix(in srgb, var(--surface2) 70%, transparent);
+}
+
+tbody tr:hover td.td-calc {
+  background: var(--surface2);
+}
+
+/* Delete button (legacy — kept for safety) */
+.th-del,
+.td-del {
+  width: 36px;
+  padding: 0 8px 0 4px !important;
+  text-align: center;
+}
+
+/* Valor (mock preview) column */
+.td-mock {
+  min-width: 140px;
+}
+
+/* Actions column — context menu */
+.th-actions,
+.td-actions {
+  width: 36px;
+  padding: 0 8px 0 4px !important;
+  text-align: center;
+  position: relative;
+}
+
+/* Footer add-column button row */
+tfoot td {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}

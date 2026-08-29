@@ -13,7 +13,7 @@ import SettingsModal from './components/SettingsModal';
 import ConfirmDialog from './components/ConfirmDialog';
 import VersionBadge from './components/VersionBadge';
 import { PatternAnalyzer } from './components/PatternAnalyzer';
-import './index.css';
+import './styles/index.css';
 
 type ActiveView = 'forge' | 'analyzer';
 

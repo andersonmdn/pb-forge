@@ -1,0 +1,43 @@
+/* Drag handle column */
+.th-drag,
+.td-drag {
+  width: 36px;
+  text-align: center;
+  padding-left: 8px !important;
+  padding-right: 4px !important;
+}
+
+.drag-handle {
+  display: inline-block;
+  cursor: grab;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: -3px;
+  user-select: none;
+  padding: 6px 4px;
+  border-radius: 3px;
+  transition: color 0.1s;
+}
+
+.drag-handle:hover {
+  color: var(--accent);
+}
+
+.drag-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: -2px;
+}
+
+/* DnD row states */
+.col-row {
+  transition: opacity 0.15s;
+}
+
+.col-row.dragging {
+  opacity: 0.35;
+}
+
+.col-row.drag-over td {
+  border-top: 2px solid var(--accent);
+}

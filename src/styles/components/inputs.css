@@ -1,0 +1,78 @@
+.input-header,
+.input-max {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--input-bg);
+  transition: border-color 0.15s;
+}
+
+.input-header:focus,
+.input-max:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.input-max {
+  text-align: right;
+  font-family: 'Consolas', monospace;
+}
+
+.input-max::-webkit-outer-spin-button,
+.input-max::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-max[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* Valor (mock preview) input */
+.input-mock {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--input-bg);
+  transition: border-color 0.15s;
+}
+
+.input-mock:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.input-mock::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Name input (editable) */
+.input-name {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  color: var(--code-text);
+  background: var(--input-bg);
+  transition: border-color 0.15s;
+}
+
+.input-name:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.input-name.input-error {
+  border-color: var(--error-text);
+}

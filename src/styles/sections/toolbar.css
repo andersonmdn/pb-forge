@@ -1,0 +1,45 @@
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.toolbar-settings {
+  margin-left: auto;
+  font-size: 16px;
+  padding: 9px 12px;
+}
+
+/* ── Toolbar nav tabs ────────────────────────────────────────────────────── */
+.toolbar-nav {
+  display: flex;
+  gap: 2px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3px;
+  margin-right: 8px;
+}
+
+.toolbar-nav-btn {
+  padding: 5px 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.toolbar-nav-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.toolbar-nav-btn--active {
+  background: var(--btn-primary-bg);
+  color: var(--accent);
+}

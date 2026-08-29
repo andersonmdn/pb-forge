@@ -1,0 +1,28 @@
+:root {
+  --bg: #0f1117;
+  --surface: #161b27;
+  --surface1: #1b2030;
+  --surface2: #1e2535;
+  --border: #2a3145;
+  --text: #cdd6f4;
+  --text-muted: #6c7086;
+  --accent: #89b4fa;
+  --success-color: #a6e3a1;
+  --input-bg: #0a0d14;
+  --input-border: #2a3145;
+  --input-focus: #89b4fa;
+  --code-bg: #1e2535;
+  --code-text: #89dceb;
+  --btn-primary-bg: #1a3a6e;
+  --btn-primary-hover: #1f4a8a;
+  --btn-success-bg: #1a3d28;
+  --btn-success-hover: #1f4d32;
+  --btn-secondary-bg: #1e2535;
+  --btn-secondary-hover: #252e42;
+  --error-bg: #2a1520;
+  --error-border: #4a1a28;
+  --error-text: #f38ba8;
+  --success-bg: #0f251a;
+  --success-border: #1a4028;
+  --success-text: #a6e3a1;
+}

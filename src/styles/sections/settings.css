@@ -1,0 +1,79 @@
+/* ── Settings fields ───────────────────────────────────────────────────────── */
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.settings-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.settings-field label code {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.settings-default {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.settings-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-input-row .input-cfg {
+  width: auto;
+  flex: 1;
+}
+
+.settings-unit {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-family: 'Consolas', 'Courier New', monospace;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.input-cfg {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  color: var(--text);
+  background: var(--input-bg);
+  transition: border-color 0.15s;
+  text-align: right;
+  box-sizing: border-box;
+}
+
+.input-cfg:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.input-cfg::-webkit-outer-spin-button,
+.input-cfg::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-cfg[type=number] {
+  -moz-appearance: textfield;
+}

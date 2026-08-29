@@ -1,0 +1,146 @@
+/* StepOne tabs */
+.step1-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.step1-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.step1-tab:hover {
+  color: var(--text);
+}
+
+.step1-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* StepOne import options */
+.step1-max-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.step1-max-toggle input[type="checkbox"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* SRD dropzone */
+.step1-dropzone {
+  border: 1.5px dashed var(--border);
+  border-radius: 8px;
+  padding: 32px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: var(--input-bg);
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step1-dropzone:hover,
+.step1-dropzone.dragging {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--input-bg));
+}
+
+.step1-drop-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.step1-drop-hint strong {
+  color: var(--text);
+}
+
+.step1-filename {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Import summary */
+.import-summary {
+  line-height: 1.6;
+}
+
+.import-summary-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.import-summary-stats {
+  font-size: 12px;
+  color: var(--success-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.import-sep {
+  color: var(--success-border);
+}
+
+.import-warnings {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #f9e2af;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* StepOne chip (collapsed state after import) */
+.step1-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step1-chip-check {
+  color: var(--success-color);
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.step1-chip-meta {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.step1-chip-btn {
+  font-size: 12px !important;
+  padding: 5px 12px !important;
+  flex-shrink: 0;
+}

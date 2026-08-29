@@ -1,0 +1,28 @@
+.step2-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.recalc-x-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.recalc-x-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Insert row */
+.insert-row td {
+  padding: 2px 8px !important;
+  border-bottom: none;
+  text-align: center;
+}
+
+/* Column-group separator — left border marks a logical group boundary */
+.col-sep {
+  border-left: 1px solid var(--border) !important;
+}
