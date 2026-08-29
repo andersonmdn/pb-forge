@@ -1,0 +1,165 @@
+/* ── Designer — layout principal ─────────────────────────────────── */
+
+.designer {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.designer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 12px;
+  flex-wrap: wrap;
+}
+
+.designer-actions-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.designer-zoom-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-right: -4px;
+}
+
+.designer-zoom-select {
+  padding: 5px 8px;
+  min-width: 76px;
+}
+
+.designer-body {
+  display: flex;
+  min-height: 560px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.designer-canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--bg);
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  cursor: default;
+}
+
+.designer-canvas-area .preview-card {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.designer-empty-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 48px 32px;
+  min-height: 300px;
+  width: 100%;
+}
+
+.designer-empty-icon {
+  font-size: 48px;
+  opacity: 0.2;
+}
+
+.designer-empty-canvas p {
+  font-size: 13px;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+.designer-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  background: var(--surface1);
+  border-radius: 0 0 10px 10px;
+}
+
+.designer-statusbar-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.designer-statusbar-value {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+}
+
+.designer-actions-spacer {
+  flex: 1;
+}
+
+.designer-panel-toggle {
+  opacity: 0.55;
+  font-size: 14px;
+  padding: 5px 9px;
+  transition: opacity 0.15s;
+}
+
+.designer-panel-toggle--active {
+  opacity: 1;
+}
+
+.designer-panel-toggle:hover {
+  opacity: 1;
+}
+
+/* ── "+ Texto" dropdown ────────────────────────────────────────────── */
+
+.designer-actions-dropdown-wrap {
+  position: relative;
+}
+
+.designer-actions-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 200;
+  background: var(--surface1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.designer-actions-dropdown-item {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 12px;
+  padding: 6px 10px;
+  text-align: left;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.designer-actions-dropdown-item:hover {
+  background: var(--surface2);
+}

@@ -12,6 +12,9 @@
 @import "./components/drag-drop.css";
 @import "./components/menus.css";
 @import "./components/width-control.css";
+@import "./components/designer-layers.css";
+@import "./components/designer-properties.css";
+@import "./components/designer-canvas.css";
 
 /* Seções da aplicação */
 @import "./sections/toolbar.css";
@@ -21,3 +24,4 @@
 @import "./sections/groups.css";
 @import "./sections/settings.css";
 @import "./sections/analyzer.css";
+@import "./sections/designer.css";

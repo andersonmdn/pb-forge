@@ -1,18 +1,20 @@
 import { useRef, useState } from 'react';
-import type { Column, ColumnGroup } from '../types';
+import type { Column, ColumnGroup, DWText, DesignerRow } from '../types';
 import { exportProject } from '../lib/exporter';
 import { readProjectFile } from '../lib/importer';
 import ConfirmDialog from './ConfirmDialog';
 
-type ActiveView = 'forge' | 'analyzer';
+type ActiveView = 'forge' | 'analyzer' | 'designer';
 
 interface Props {
   columns: Column[];
   groups: ColumnGroup[];
+  texts: DWText[];
+  rows: DesignerRow[];
   activeView: ActiveView;
   onViewChange: (view: ActiveView) => void;
   onNew: () => void;
-  onImport: (result: { columns: Column[]; groups: ColumnGroup[] }) => void;
+  onImport: (result: { columns: Column[]; groups: ColumnGroup[]; texts: DWText[]; rows: DesignerRow[] }) => void;
   onOpenSettings: () => void;
 }
 
@@ -21,7 +23,7 @@ type DialogState =
   | { type: 'alert'; message: string }
   | null;
 
-export default function Toolbar({ columns, groups, activeView, onViewChange, onNew, onImport, onOpenSettings }: Props) {
+export default function Toolbar({ columns, groups, texts, rows, activeView, onViewChange, onNew, onImport, onOpenSettings }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
 
@@ -65,6 +67,12 @@ export default function Toolbar({ columns, groups, activeView, onViewChange, onN
         >
           Pattern Analyzer
         </button>
+        <button
+          className={`btn toolbar-nav-btn${activeView === 'designer' ? ' toolbar-nav-btn--active' : ''}`}
+          onClick={() => onViewChange('designer')}
+        >
+          Designer
+        </button>
       </div>
 
       {activeView === 'forge' && (
@@ -77,20 +85,23 @@ export default function Toolbar({ columns, groups, activeView, onViewChange, onN
           </button>
           <button
             className="btn btn-secondary"
-            onClick={() => exportProject(columns, groups)}
+            onClick={() => exportProject(columns, groups, texts, rows)}
             disabled={columns.length === 0}
           >
             Exportar
           </button>
-          <button
-            className="btn btn-secondary toolbar-settings"
-            onClick={onOpenSettings}
-            title="Configurações de cálculo"
-            aria-label="Configurações de cálculo"
-          >
-            ⚙
-          </button>
         </>
+      )}
+
+      {(activeView === 'forge' || activeView === 'designer') && (
+        <button
+          className="btn btn-secondary toolbar-settings"
+          onClick={onOpenSettings}
+          title="Configurações de cálculo"
+          aria-label="Configurações de cálculo"
+        >
+          ⚙
+        </button>
       )}
 
       <input

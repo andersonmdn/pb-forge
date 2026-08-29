@@ -1,0 +1,282 @@
+/* ── Designer Canvas — free-form PBU-coordinate canvas ───────────────────── */
+
+.dc-wrap {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--bg);
+  cursor: default;
+  user-select: none;
+}
+
+.dc-wrap--dragging {
+  cursor: grabbing !important;
+}
+
+.dc-wrap--resizing {
+  cursor: ew-resize;
+}
+
+.dc-container {
+  display: flex;
+  flex-direction: row;
+  min-height: 100%;
+  padding: 20px 20px 20px 0;
+}
+
+/* Band label sidebar — mirrors pb-labels styling */
+.dc-labels {
+  flex-shrink: 0;
+  width: 52px;
+  background: #c0c0c0;
+  border-right: 1px solid #808080;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-radius: 2px 0 0 2px;
+}
+
+.dc-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 5px;
+  font-family: Tahoma, sans-serif;
+  font-size: 9px;
+  color: #000;
+  border-bottom: 1px solid #808080;
+  box-sizing: border-box;
+}
+
+/* Scroll area for the canvas content */
+.dc-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  border: 2px solid;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-bottom-color: #dfdfdf;
+  border-right-color: #dfdfdf;
+  border-radius: 0 2px 2px 0;
+  background: #c0c0c0;
+}
+
+/* Inner container — sized to canvasCssW × total band height */
+.dc-inner {
+  position: relative;
+  display: inline-block;
+  min-width: 100%;
+}
+
+/* ── Bands ─────────────────────────────────────────────────────────────────── */
+
+.dc-band {
+  position: relative;
+  box-sizing: border-box;
+  border-bottom: 1px solid #808080;
+  overflow: visible;
+}
+
+.dc-band--header {
+  background: #c0c0c0;
+}
+
+.dc-band--detail {
+  background: #c0c0c0;
+}
+
+/* ── Objects ───────────────────────────────────────────────────────────────── */
+
+.dc-obj {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: Tahoma, sans-serif;
+  font-size: 10px;
+  padding: 0 6px;
+  cursor: move;
+  z-index: 1;
+}
+
+.dc-obj--header {
+  background: #d4d0c8;
+  color: #000;
+  border-top:    1px solid #fff;
+  border-left:   1px solid #fff;
+  border-right:  1px solid #404040;
+  border-bottom: 1px solid #404040;
+  box-shadow: inset 1px 1px 0 #efefef, inset -1px -1px 0 #808080;
+}
+
+.dc-obj--detail {
+  background: #fff;
+  color: #000;
+  border-top:    1px solid #808080;
+  border-left:   1px solid #808080;
+  border-right:  1px solid #dfdfdf;
+  border-bottom: 1px solid #dfdfdf;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #efefef;
+}
+
+.dc-obj--group {
+  background: #d4d0c8;
+  color: #000;
+  font-weight: 700;
+  border-top:    1px solid #fff;
+  border-left:   1px solid #fff;
+  border-right:  1px solid #404040;
+  border-bottom: 1px solid #404040;
+  box-shadow: inset 1px 1px 0 #efefef, inset -1px -1px 0 #808080;
+}
+
+.dc-obj--text {
+  background: rgba(166, 227, 161, 0.18);
+  color: #000;
+  border: 1px dashed #4caf50;
+}
+
+.dc-obj--text-detail {
+  background: transparent;
+  color: #000;
+  border: none;
+}
+
+/* ── Row guides ────────────────────────────────────────────────────────────── */
+
+.dc-row-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(137, 180, 250, 0.07);
+  border-top: 1px dashed rgba(137, 180, 250, 0.35);
+  border-bottom: 1px dashed rgba(137, 180, 250, 0.35);
+  z-index: 0;
+  cursor: ns-resize;
+}
+
+.dc-row-guide:hover {
+  background: rgba(137, 180, 250, 0.13);
+  border-color: rgba(137, 180, 250, 0.6);
+}
+
+.dc-row-guide--selected {
+  background: rgba(137, 180, 250, 0.18);
+  border-color: rgba(137, 180, 250, 0.75);
+  outline: 1px solid rgba(137, 180, 250, 0.45);
+  outline-offset: -1px;
+}
+
+.dc-row-guide-label {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-family: Tahoma, sans-serif;
+  font-size: 9px;
+  color: rgba(137, 180, 250, 0.75);
+  pointer-events: none;
+  user-select: none;
+}
+
+.dc-row-guide-handle-s {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  cursor: ns-resize;
+}
+
+.dc-row-guide-handle-s:hover {
+  background: rgba(137, 180, 250, 0.35);
+}
+
+.dc-obj:hover {
+  outline: 1px solid rgba(137, 180, 250, 0.3);
+  outline-offset: -1px;
+  z-index: 2;
+}
+
+.dc-obj--selected {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: -2px;
+  z-index: 10;
+}
+
+.dc-obj-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ── Resize handles ────────────────────────────────────────────────────────── */
+
+.dc-handle {
+  position: absolute;
+  z-index: 20;
+}
+
+.dc-handle--e {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: ew-resize;
+}
+
+.dc-handle--s {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  cursor: ns-resize;
+}
+
+.dc-handle--e:hover,
+.dc-handle--s:hover {
+  background: rgba(137, 180, 250, 0.35);
+}
+
+/* ── Empty state ───────────────────────────────────────────────────────────── */
+
+.dc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 48px 32px;
+  min-height: 300px;
+}
+
+.dc-empty-icon {
+  font-size: 48px;
+  opacity: 0.2;
+}
+
+.dc-empty p {
+  font-size: 13px;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+/* ── Resize tooltip ────────────────────────────────────────────────────────── */
+
+.dc-tooltip {
+  background: var(--surface2);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  z-index: 9999;
+  pointer-events: none;
+}

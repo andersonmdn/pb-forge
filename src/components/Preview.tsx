@@ -8,6 +8,7 @@ import {
   DW_SCALE_X,
   DW_MIN_COLUMN_WIDTH,
   toCssFontSize,
+  computeGroupGeometry,
 } from '../lib/dw-coords';
 import { AlignPopover } from './AlignPopover';
 import { GroupEditPopover } from './GroupEditPopover';
@@ -16,6 +17,8 @@ interface Props {
   columns: Column[];
   groups?: ColumnGroup[];
   zoom?: number;
+  selectedId?: string | null;
+  onObjectSelect?: (id: string, type: 'column' | 'group') => void;
   onColumnResizeStart?: () => void;
   onColumnWidthChange?: (colId: string, newWidthPBU: number) => void;
   onColumnResetToAuto?: (colId: string) => void;
@@ -64,22 +67,12 @@ function placeholder(col: Column): string {
   return col.name.slice(0, max);
 }
 
-function computeGroupGeometry(group: ColumnGroup, columns: Column[]): { x: number; width: number } | null {
-  const members = group.columnIds
-    .map(id => columns.find(c => c.id === id))
-    .filter((c): c is Column => !!c && c.x !== null && c.width !== null);
-  if (members.length === 0) return null;
-  const sorted = [...members].sort((a, b) => a.x! - b.x!);
-  return {
-    x: sorted[0].x!,
-    width: sorted[sorted.length - 1].x! + sorted[sorted.length - 1].width! - sorted[0].x!,
-  };
-}
-
 export default function Preview({
   columns,
   groups = [],
   zoom = 1,
+  selectedId = null,
+  onObjectSelect,
   onColumnResizeStart,
   onColumnWidthChange,
   onColumnResetToAuto,
@@ -144,6 +137,10 @@ export default function Preview({
     currentValue: PBAlignment,
   ) {
     e.stopPropagation();
+    if (onObjectSelect) {
+      onObjectSelect(colId, 'column');
+      return;
+    }
     const popW = 148, popH = 200;
     let x = e.clientX;
     let y = e.clientY + 4;
@@ -153,8 +150,12 @@ export default function Preview({
   }
 
   function handleGroupCellClick(e: React.MouseEvent, groupId: string) {
-    if (!groupEditable) return;
     e.stopPropagation();
+    if (onObjectSelect) {
+      onObjectSelect(groupId, 'group');
+      return;
+    }
+    if (!groupEditable) return;
     setGroupPopover({ groupId, anchor: { x: e.clientX, y: e.clientY } });
   }
 
@@ -167,13 +168,20 @@ export default function Preview({
           const left  = toCssX(geo.x) * zoom;
           const width = toCssWidth(geo.width) * zoom;
           const justifyContent = alignToJustify(group.alignment);
+          const isSelected = selectedId === group.id;
+          const clickable = !!(onObjectSelect || groupEditable);
           return (
             <div
               key={group.id}
-              className={`pb-cell pb-cell-grp${groupEditable ? ' pb-cell-clickable' : ''}`}
+              className={[
+                'pb-cell',
+                'pb-cell-grp',
+                clickable ? 'pb-cell-clickable' : '',
+                isSelected ? 'pb-cell--selected' : '',
+              ].filter(Boolean).join(' ')}
               style={{ left, width, height: rowH, fontSize, justifyContent }}
               title={group.title}
-              onClick={groupEditable ? e => handleGroupCellClick(e, group.id) : undefined}
+              onClick={clickable ? e => handleGroupCellClick(e, group.id) : undefined}
             >
               {group.title}
             </div>
@@ -195,7 +203,9 @@ export default function Preview({
             : (col.columnAlignment ?? 0);
           const justifyContent = alignToJustify(alignment);
           const isBeingResized = resizing?.colId === col.id;
+          const isSelected = selectedId === col.id;
           const field: 'textAlignment' | 'columnAlignment' = isHeader ? 'textAlignment' : 'columnAlignment';
+          const clickable = !!(onObjectSelect || alignable);
           return (
             <div
               key={col.id + (rowIndex ?? '')}
@@ -203,11 +213,12 @@ export default function Preview({
                 'pb-cell',
                 isHeader ? 'pb-cell-hdr' : 'pb-cell-det',
                 isBeingResized ? 'pb-cell-resizing' : '',
-                alignable ? 'pb-cell-clickable' : '',
+                clickable ? 'pb-cell-clickable' : '',
+                isSelected ? 'pb-cell--selected' : '',
               ].filter(Boolean).join(' ')}
               style={{ left, width, height: rowH, fontSize, justifyContent }}
               title={isHeader ? col.header : placeholder(col)}
-              onClick={alignable ? e => handleCellClick(e, col.id, field, alignment) : undefined}
+              onClick={clickable ? e => handleCellClick(e, col.id, field, alignment) : undefined}
             >
               {isHeader ? col.header : placeholder(col)}
               {interactive && (

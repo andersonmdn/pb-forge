@@ -1,0 +1,196 @@
+/* ── Designer — painel de propriedades ───────────────────────────── */
+
+.designer-properties {
+  width: 256px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.designer-properties-header {
+  padding: 9px 12px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.designer-properties-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.designer-prop-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 24px 12px;
+  line-height: 1.5;
+}
+
+.designer-prop-type-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--btn-primary-bg);
+  padding: 3px 8px;
+  border-radius: 4px;
+  align-self: flex-start;
+  margin-bottom: 2px;
+}
+
+.designer-prop-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.designer-prop-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.designer-prop-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+.designer-prop-input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 5px 8px;
+  font-family: inherit;
+  transition: border-color 0.15s;
+}
+
+.designer-prop-input:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.designer-prop-input:read-only {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.designer-prop-select {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 5px 8px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.designer-prop-select:focus {
+  outline: none;
+  border-color: var(--input-focus);
+}
+
+.designer-prop-width-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.designer-prop-width-row .designer-prop-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.designer-prop-mode-badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.designer-prop-mode-badge--custom {
+  background: rgba(137, 180, 250, 0.15);
+  color: var(--accent);
+}
+
+.designer-prop-mode-badge--auto {
+  background: rgba(166, 227, 161, 0.12);
+  color: var(--success-color);
+}
+
+.designer-prop-members {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 90px;
+  overflow-y: auto;
+}
+
+.designer-prop-member {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.designer-prop-computed {
+  font-size: 12px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.designer-prop-computed .unit {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.designer-prop-row {
+  display: flex;
+  gap: 8px;
+}
+
+.designer-prop-row .designer-prop-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.designer-prop-derived {
+  display: inline-block;
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

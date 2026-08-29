@@ -1,4 +1,4 @@
-import type { Column, ColumnGroup } from '../types';
+import type { Column, ColumnGroup, DWText, DesignerRow } from '../types';
 
 export async function copyToClipboard(text: string): Promise<void> {
   if (navigator.clipboard && window.isSecureContext) {
@@ -27,10 +27,18 @@ export function downloadAsText(text: string, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function exportProject(columns: Column[], groups: ColumnGroup[]): void {
+export function exportProject(
+  columns: Column[],
+  groups: ColumnGroup[],
+  texts: DWText[] = [],
+  rows: DesignerRow[] = [],
+): void {
   const data = {
-    version: 3,
-    columns: columns.map(({ name, header, maxChars, mockValue, widthMode, customWidth, customX }) => ({
+    version: 5,
+    columns: columns.map(({
+      name, header, maxChars, mockValue, widthMode, customWidth, customX, customY, customHeight,
+      headerCustomX, headerCustomY, headerCustomWidth, headerCustomHeight, hasHeader,
+    }) => ({
       name,
       header,
       maxChars,
@@ -38,6 +46,13 @@ export function exportProject(columns: Column[], groups: ColumnGroup[]): void {
       ...(widthMode !== undefined ? { widthMode } : {}),
       ...(customWidth !== undefined ? { customWidth } : {}),
       ...(customX !== undefined ? { customX } : {}),
+      ...(customY !== undefined ? { customY } : {}),
+      ...(customHeight !== undefined ? { customHeight } : {}),
+      ...(headerCustomX !== undefined ? { headerCustomX } : {}),
+      ...(headerCustomY !== undefined ? { headerCustomY } : {}),
+      ...(headerCustomWidth !== undefined ? { headerCustomWidth } : {}),
+      ...(headerCustomHeight !== undefined ? { headerCustomHeight } : {}),
+      ...(hasHeader === false ? { hasHeader: false } : {}),
     })),
     groups: groups.map(g => ({
       id: g.id,
@@ -47,7 +62,13 @@ export function exportProject(columns: Column[], groups: ColumnGroup[]): void {
         .map(id => columns.find(c => c.id === id)?.name)
         .filter((n): n is string => !!n),
       alignment: g.alignment,
+      ...(g.customX !== undefined ? { customX: g.customX } : {}),
+      ...(g.customY !== undefined ? { customY: g.customY } : {}),
+      ...(g.customWidth !== undefined ? { customWidth: g.customWidth } : {}),
+      ...(g.customHeight !== undefined ? { customHeight: g.customHeight } : {}),
     })),
+    texts,
+    rows,
   };
   const json = JSON.stringify(data, null, 2);
   downloadAsText(json, 'projeto.json');

@@ -4,3 +4,7 @@ dist/
 *.local
 InfoIA/
 MELHORIAS.md
+.claude/
+.impeccable/
+GUIA.md
+nul

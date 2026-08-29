@@ -1,4 +1,4 @@
-import type { Column, ImportResult, ImportSummary, PBAlignment } from '../types';
+import type { Column, DWText, ImportResult, ImportSummary, PBAlignment } from '../types';
 import { parseText } from '../analyzer/streaming-parser';
 import type { ParsedObject } from '../analyzer/types';
 
@@ -14,17 +14,25 @@ const X_TOLERANCE = 47;
 // widthFactor padrão — usado apenas na reversão do MAX
 const DEFAULT_WIDTH_FACTOR = 47;
 
+const DEFAULT_Y = 8;
+const DEFAULT_HEIGHT = 64;
+
 interface RawDetail {
   name: string;
   x: number;
+  y: number;
   width: number;
+  height: number;
   columnAlignment: PBAlignment;
 }
 
 interface RawHeader {
   text: string;
+  name: string;
   x: number;
+  y: number;
   width: number;
+  height: number;
   textAlignment: PBAlignment;
 }
 
@@ -50,7 +58,9 @@ function buildRawDetail(obj: ParsedObject): RawDetail | null {
   return {
     name: name.toLowerCase(),
     x,
+    y: parseNumProp(obj.props, 'y') ?? DEFAULT_Y,
     width,
+    height: parseNumProp(obj.props, 'height') ?? DEFAULT_HEIGHT,
     columnAlignment: parsePBAlignment(obj.props.get('alignment')),
   };
 }
@@ -61,10 +71,14 @@ function buildRawHeader(obj: ParsedObject): RawHeader | null {
   const x = parseNumProp(obj.props, 'x');
   const width = parseNumProp(obj.props, 'width');
   if (x === null || width === null) return null;
+  const rawName = obj.props.get('name') ?? '';
   return {
     text: text.trim(),
+    name: rawName,
     x,
+    y: parseNumProp(obj.props, 'y') ?? DEFAULT_Y,
     width,
+    height: parseNumProp(obj.props, 'height') ?? DEFAULT_HEIGHT,
     textAlignment: parsePBAlignment(obj.props.get('alignment')),
   };
 }
@@ -163,19 +177,55 @@ function buildColumn(
     widthMode: 'custom',
     customWidth: detail.width,
     customX: detail.x,
+    customY: detail.y !== DEFAULT_Y ? detail.y : undefined,
+    customHeight: detail.height !== DEFAULT_HEIGHT ? detail.height : undefined,
     columnAlignment: detail.columnAlignment,
   };
 
   if (header !== null) {
     col.textAlignment = header.textAlignment;
+    // Preserva geometria original do header quando difere do detail
+    if (header.x !== detail.x) col.headerCustomX = header.x;
+    if (header.y !== DEFAULT_Y) col.headerCustomY = header.y;
+    if (header.width !== detail.width) col.headerCustomWidth = header.width;
+    if (header.height !== DEFAULT_HEIGHT) col.headerCustomHeight = header.height;
+  } else {
+    col.hasHeader = false;
   }
 
   return col;
 }
 
+/** Gera um nome PB válido a partir de texto livre. */
+function toTextName(text: string, fallback: string): string {
+  const slug = text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 20);
+  return `${slug || fallback}_t`;
+}
+
+function rawHeaderToDWText(h: RawHeader, index: number): DWText {
+  return {
+    id: crypto.randomUUID(),
+    name: h.name || toTextName(h.text, `hdr_${index}`),
+    text: h.text,
+    band: 'header',
+    x: h.x,
+    y: h.y,
+    width: h.width,
+    height: h.height,
+    alignment: h.textAlignment,
+  };
+}
+
 function fromObjects(objects: ParsedObject[], opts: ImportOptions): ImportResult {
   const rawDetails: RawDetail[] = [];
   const rawHeaders: RawHeader[] = [];
+  const rawDetailTexts: DWText[] = [];
 
   for (const obj of objects) {
     if (obj.kind === 'column' && obj.band === 'detail') {
@@ -184,6 +234,25 @@ function fromObjects(objects: ParsedObject[], opts: ImportOptions): ImportResult
     } else if (obj.kind === 'text' && obj.band === 'header') {
       const h = buildRawHeader(obj);
       if (h) rawHeaders.push(h);
+    } else if (obj.kind === 'text' && obj.band === 'detail') {
+      // Text autônomo no Detail
+      const text = obj.props.get('text');
+      const x = parseNumProp(obj.props, 'x');
+      const width = parseNumProp(obj.props, 'width');
+      if (x !== null && width !== null) {
+        const rawName = obj.props.get('name') ?? '';
+        rawDetailTexts.push({
+          id: crypto.randomUUID(),
+          name: rawName || toTextName(text ?? '', `txt_${rawDetailTexts.length + 1}`),
+          text: (text ?? '').trim(),
+          band: 'detail',
+          x,
+          y: parseNumProp(obj.props, 'y') ?? DEFAULT_Y,
+          width,
+          height: parseNumProp(obj.props, 'height') ?? DEFAULT_HEIGHT,
+          alignment: parsePBAlignment(obj.props.get('alignment')),
+        });
+      }
     }
   }
 
@@ -193,6 +262,9 @@ function fromObjects(objects: ParsedObject[], opts: ImportOptions): ImportResult
   const columns = pairs.map(({ detail, header }) => buildColumn(detail, header, opts, defMap));
   const totalAssociated = pairs.filter(p => p.header !== null).length;
   const columnsWithTypeMax = columns.filter(c => defMap.has(c.name)).length;
+
+  // Headers sem column → texts autônomos band=header
+  const autonomousHeaderTexts: DWText[] = unmatchedHeaders.map((h, i) => rawHeaderToDWText(h, i));
 
   const summary: ImportSummary = {
     totalColumns: pairs.length,
@@ -204,7 +276,11 @@ function fromObjects(objects: ParsedObject[], opts: ImportOptions): ImportResult
     columnsWithTypeMax,
   };
 
-  return { columns, summary };
+  return {
+    columns,
+    texts: [...rawDetailTexts, ...autonomousHeaderTexts],
+    summary,
+  };
 }
 
 export function importFromText(

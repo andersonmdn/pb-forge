@@ -37,16 +37,19 @@ export function recalculate(columns: Column[], config: CalculatorConfig = DEFAUL
     const maxCharsNum = parseInt(col.maxChars, 10);
     const isCustomMode = col.widthMode === 'custom';
     const hasCustomGeometry = isCustomMode && col.customWidth !== undefined && col.customWidth > 0;
+    const isNoHeader = col.hasHeader === false;
+    const hasMaxChars = !isNaN(maxCharsNum) && maxCharsNum > 0;
 
-    // maxChars é opcional; se ausente, o width é baseado apenas no header
-    const isValid = hasCustomGeometry || headerText.length > 0;
+    const isValid = hasCustomGeometry || (isNoHeader ? hasMaxChars : headerText.length > 0);
 
     let width: number | null = null;
     if (isValid) {
       if (hasCustomGeometry) {
         width = col.customWidth!;
+      } else if (isNoHeader) {
+        width = maxCharsNum * config.widthFactor;
       } else {
-        const effectiveMax = (!isNaN(maxCharsNum) && maxCharsNum > 0) ? maxCharsNum : 0;
+        const effectiveMax = hasMaxChars ? maxCharsNum : 0;
         width = calculateWidth(headerText, effectiveMax, config.widthFactor);
       }
     }

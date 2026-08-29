@@ -1,4 +1,4 @@
-import type { Column, ColumnGroup, PBAlignment } from '../types';
+import type { Column, ColumnGroup, DWText, DesignerRow, PBAlignment } from '../types';
 import { recalculate } from './calculator';
 
 const STORAGE_KEY = 'pb-forge-state';
@@ -8,6 +8,29 @@ interface SavedGroup {
   title: string;
   columnIds: string[];
   alignment: PBAlignment;
+  customX?: number;
+  customY?: number;
+  customWidth?: number;
+  customHeight?: number;
+}
+
+interface SavedText {
+  id: string;
+  name: string;
+  text: string;
+  band: 'header' | 'detail';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  alignment?: PBAlignment;
+}
+
+interface SavedRow {
+  id: string;
+  band: 'header' | 'detail';
+  y: number;
+  height: number;
 }
 
 interface SavedState {
@@ -23,14 +46,33 @@ interface SavedState {
     widthMode?: 'auto' | 'custom';
     customWidth?: number;
     customX?: number;
+    customY?: number;
+    customHeight?: number;
+    headerCustomX?: number;
+    headerCustomY?: number;
+    headerCustomWidth?: number;
+    headerCustomHeight?: number;
+    hasHeader?: boolean;
   }[];
   groups?: SavedGroup[];
+  texts?: SavedText[];
+  rows?: SavedRow[];
 }
 
-export function saveState(columns: Column[], groups: ColumnGroup[]): void {
+export function saveState(
+  columns: Column[],
+  groups: ColumnGroup[],
+  texts: DWText[] = [],
+  rows: DesignerRow[] = [],
+): void {
   const state: SavedState = {
     version: 1,
-    columns: columns.map(({ id, name, header, maxChars, mockValue, textAlignment, columnAlignment, widthMode, customWidth, customX }) => ({
+    columns: columns.map(({
+      id, name, header, maxChars, mockValue, textAlignment, columnAlignment,
+      widthMode, customWidth, customX, customY, customHeight,
+      headerCustomX, headerCustomY, headerCustomWidth, headerCustomHeight,
+      hasHeader,
+    }) => ({
       id,
       name,
       header,
@@ -41,6 +83,13 @@ export function saveState(columns: Column[], groups: ColumnGroup[]): void {
       ...(widthMode !== undefined ? { widthMode } : {}),
       ...(customWidth !== undefined ? { customWidth } : {}),
       ...(customX !== undefined ? { customX } : {}),
+      ...(customY !== undefined ? { customY } : {}),
+      ...(customHeight !== undefined ? { customHeight } : {}),
+      ...(headerCustomX !== undefined ? { headerCustomX } : {}),
+      ...(headerCustomY !== undefined ? { headerCustomY } : {}),
+      ...(headerCustomWidth !== undefined ? { headerCustomWidth } : {}),
+      ...(headerCustomHeight !== undefined ? { headerCustomHeight } : {}),
+      ...(hasHeader === false ? { hasHeader: false } : {}),
     })),
     ...(groups.length > 0 ? {
       groups: groups.map(g => ({
@@ -48,8 +97,14 @@ export function saveState(columns: Column[], groups: ColumnGroup[]): void {
         title: g.title,
         columnIds: g.columnIds,
         alignment: g.alignment,
+        ...(g.customX !== undefined ? { customX: g.customX } : {}),
+        ...(g.customY !== undefined ? { customY: g.customY } : {}),
+        ...(g.customWidth !== undefined ? { customWidth: g.customWidth } : {}),
+        ...(g.customHeight !== undefined ? { customHeight: g.customHeight } : {}),
       })),
     } : {}),
+    ...(texts.length > 0 ? { texts } : {}),
+    ...(rows.length > 0 ? { rows } : {}),
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -58,7 +113,7 @@ export function saveState(columns: Column[], groups: ColumnGroup[]): void {
   }
 }
 
-export function loadState(): { columns: Column[]; groups: ColumnGroup[] } | null {
+export function loadState(): { columns: Column[]; groups: ColumnGroup[]; texts: DWText[]; rows: DesignerRow[] } | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
@@ -77,6 +132,13 @@ export function loadState(): { columns: Column[]; groups: ColumnGroup[] } | null
       widthMode: col.widthMode,
       customWidth: col.customWidth,
       customX: col.customX,
+      customY: col.customY,
+      customHeight: col.customHeight,
+      headerCustomX: col.headerCustomX,
+      headerCustomY: col.headerCustomY,
+      headerCustomWidth: col.headerCustomWidth,
+      headerCustomHeight: col.headerCustomHeight,
+      hasHeader: col.hasHeader,
       width: null,
       x: null,
     }));
@@ -85,13 +147,19 @@ export function loadState(): { columns: Column[]; groups: ColumnGroup[] } | null
       .map(g => ({
         id: g.id,
         title: g.title,
-        // Filtra IDs que não existem mais nas columns
         columnIds: g.columnIds.filter(id => columnIdSet.has(id)),
         alignment: g.alignment,
+        customX: g.customX,
+        customY: g.customY,
+        customWidth: g.customWidth,
+        customHeight: g.customHeight,
       }))
       .filter(g => g.columnIds.length > 0);
 
-    return { columns: recalculate(columns), groups };
+    const texts: DWText[] = (state.texts ?? []).filter(isValidSavedText);
+    const rows: DesignerRow[] = (state.rows ?? []).filter(isValidSavedRow);
+
+    return { columns: recalculate(columns), groups, texts, rows };
   } catch {
     return null;
   }
@@ -117,5 +185,31 @@ function isValidSavedState(value: unknown): value is SavedState {
       typeof (col as Record<string, unknown>)['name'] === 'string' &&
       typeof (col as Record<string, unknown>)['header'] === 'string' &&
       typeof (col as Record<string, unknown>)['maxChars'] === 'string'
+  );
+}
+
+function isValidSavedText(value: unknown): value is SavedText {
+  if (typeof value !== 'object' || value === null) return false;
+  const t = value as Record<string, unknown>;
+  return (
+    typeof t['id'] === 'string' &&
+    typeof t['name'] === 'string' &&
+    typeof t['text'] === 'string' &&
+    (t['band'] === 'header' || t['band'] === 'detail') &&
+    typeof t['x'] === 'number' &&
+    typeof t['y'] === 'number' &&
+    typeof t['width'] === 'number' &&
+    typeof t['height'] === 'number'
+  );
+}
+
+function isValidSavedRow(value: unknown): value is SavedRow {
+  if (typeof value !== 'object' || value === null) return false;
+  const r = value as Record<string, unknown>;
+  return (
+    typeof r['id'] === 'string' &&
+    (r['band'] === 'header' || r['band'] === 'detail') &&
+    typeof r['y'] === 'number' &&
+    typeof r['height'] === 'number'
   );
 }

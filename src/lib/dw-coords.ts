@@ -72,3 +72,23 @@ export function toCssFontSize(lfHeight: number): number {
 export function applyZoom(cssValue: number, zoom: number): number {
   return cssValue * zoom;
 }
+
+// --- Group geometry ----------------------------------------------------------
+// Shared by Preview, generator, and Designer so the bounding-box logic lives
+// in exactly one place.
+import type { Column, ColumnGroup } from '../types';
+
+export function computeGroupGeometry(
+  group: ColumnGroup,
+  columns: Column[],
+): { x: number; width: number } | null {
+  const members = group.columnIds
+    .map(id => columns.find(c => c.id === id))
+    .filter((c): c is Column => !!c && c.x !== null && c.width !== null);
+  if (members.length === 0) return null;
+  const sorted = [...members].sort((a, b) => a.x! - b.x!);
+  return {
+    x: sorted[0].x!,
+    width: sorted[sorted.length - 1].x! + sorted[sorted.length - 1].width! - sorted[0].x!,
+  };
+}
