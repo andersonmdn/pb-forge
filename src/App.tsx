@@ -5,7 +5,7 @@ import { generate } from './lib/generator';
 import { saveState, loadState, clearState } from './lib/persistence';
 import { saveConfig, loadConfig } from './lib/config';
 import Toolbar from './components/Toolbar';
-import StepOne from './components/StepOne';
+import StepOne, { StepOneChip } from './components/StepOne';
 import StepTwo from './components/StepTwo';
 import StepThree from './components/StepThree';
 import Preview from './components/Preview';
@@ -28,6 +28,7 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [config, setConfig] = useState<CalculatorConfig>(() => loadConfig());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [importLabel, setImportLabel] = useState('');
   const [undoStack, setUndoStack] = useState<AppSnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<AppSnapshot[]>([]);
 
@@ -237,13 +238,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  function handleStepOneParsed(parsed: Column[]) {
-    if (
-      columns.length > 0 &&
-      !window.confirm('Substituir as colunas atuais pelas colunas coladas?')
-    ) return;
+  function handleStepOneParsed(parsed: Column[], label: string) {
+    setImportLabel(label);
     setGroups([]);
     handleParsed(parsed);
+  }
+
+  function handleResetToStepOne() {
+    setColumns([]);
+    setGroups([]);
+    setImportLabel('');
   }
 
   return (
@@ -275,7 +279,11 @@ export default function App() {
         <PatternAnalyzer />
       ) : (
         <>
-          <StepOne onParsed={handleStepOneParsed} />
+          {columns.length > 0 ? (
+            <StepOneChip count={columns.length} label={importLabel} onReset={handleResetToStepOne} />
+          ) : (
+            <StepOne onParsed={handleStepOneParsed} />
+          )}
 
           {columns.length > 0 && (
             <>

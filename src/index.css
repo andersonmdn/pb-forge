@@ -1939,3 +1939,34 @@ tfoot td {
 .group-edit-delete-btn:hover {
   opacity: 1;
 }
+
+/* ── StepOne chip (collapsed state after import) ─────────────────────────── */
+.step1-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step1-chip-check {
+  color: var(--success-color);
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.step1-chip-meta {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.step1-chip-btn {
+  font-size: 12px !important;
+  padding: 5px 12px !important;
+  flex-shrink: 0;
+}

@@ -7,7 +7,22 @@ import type { ImportOptions } from '../lib/dw-column-importer';
 type Tab = 'names' | 'code' | 'srd';
 
 interface Props {
-  onParsed: (columns: Column[]) => void;
+  onParsed: (columns: Column[], label: string) => void;
+}
+
+export function StepOneChip({ count, label, onReset }: { count: number; label: string; onReset: () => void }) {
+  return (
+    <div className="step1-chip">
+      <span className="step-label" style={{ marginBottom: 0 }}>Etapa 1</span>
+      <span className="step1-chip-check">✓</span>
+      <span className="step1-chip-meta">
+        {count} {count === 1 ? 'coluna' : 'colunas'}{label ? ` · ${label}` : ''}
+      </span>
+      <button className="btn btn-secondary step1-chip-btn" onClick={onReset}>
+        Alterar
+      </button>
+    </div>
+  );
 }
 
 export default function StepOne({ onParsed }: Props) {
@@ -32,7 +47,7 @@ export default function StepOne({ onParsed }: Props) {
   function handleNamesParse() {
     setNamesError('');
     try {
-      onParsed(parseColumns(namesText));
+      onParsed(parseColumns(namesText), 'Nomes');
     } catch (e) {
       setNamesError((e as Error).message);
     }
@@ -89,7 +104,9 @@ export default function StepOne({ onParsed }: Props) {
   }
 
   function handleContinue() {
-    if (pendingColumns) onParsed(pendingColumns);
+    if (!pendingColumns) return;
+    const label = tab === 'srd' ? (srdFileName || 'Arquivo SRD') : 'Código DW';
+    onParsed(pendingColumns, label);
   }
 
   const importOpts = (
