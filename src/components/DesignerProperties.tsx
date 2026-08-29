@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType, PBAlignment } from '../types';
 import { computeGroupGeometry, DW_OBJ_Y, DW_OBJ_HEIGHT, DW_HEADER_Y_WITH_GROUP } from '../lib/dw-coords';
+import ConfirmDialog from './ConfirmDialog';
 
 const ALIGN_OPTIONS: { value: PBAlignment; label: string }[] = [
   { value: 0, label: 'Esquerda' },
@@ -78,6 +79,18 @@ export default function DesignerProperties({
   const [rowYDraft, setRowYDraft] = useState('');
   const [rowHDraft, setRowHDraft] = useState('');
 
+  // Header geometry sub-section visibility; auto-expands when column has custom header geometry
+  const [headerGeoExpanded, setHeaderGeoExpanded] = useState(false);
+
+  // Delete confirmation
+  const [confirmAction, setConfirmAction] = useState<(() => void) | null>(null);
+  const [confirmMessage, setConfirmMessage] = useState('');
+
+  function showConfirm(message: string, action: () => void) {
+    setConfirmMessage(message);
+    setConfirmAction(() => action);
+  }
+
   useEffect(() => {
     if (selectedColumn) {
       setWidthDraft(String(selectedColumn.customWidth ?? selectedColumn.width ?? ''));
@@ -97,6 +110,18 @@ export default function DesignerProperties({
     selectedColumn?.headerCustomWidth, selectedColumn?.headerCustomHeight,
     defaultHeaderY,
   ]);
+
+  // Expand header geometry sub-section when the selected column already has custom header geometry
+  useEffect(() => {
+    if (selectedColumn) {
+      const hasCustom =
+        selectedColumn.headerCustomX !== undefined ||
+        selectedColumn.headerCustomY !== undefined ||
+        selectedColumn.headerCustomWidth !== undefined ||
+        selectedColumn.headerCustomHeight !== undefined;
+      setHeaderGeoExpanded(hasCustom);
+    }
+  }, [selectedColumn?.id]);
 
   useEffect(() => {
     if (selectedGroup) {
@@ -123,6 +148,26 @@ export default function DesignerProperties({
       setRowHDraft(String(selectedRow.height));
     }
   }, [selectedRow?.id, selectedRow?.y, selectedRow?.height]);
+
+  // Row geometry commits (at component scope to avoid conditional function definitions)
+  function commitRowY() {
+    if (!selectedRow) return;
+    const n = parseInt(rowYDraft, 10);
+    if (!isNaN(n) && n >= 0) {
+      onRowUpdate(selectedRow.id, { y: n });
+    } else {
+      setRowYDraft(String(selectedRow.y));
+    }
+  }
+  function commitRowH() {
+    if (!selectedRow) return;
+    const n = parseInt(rowHDraft, 10);
+    if (!isNaN(n) && n >= 16) {
+      onRowUpdate(selectedRow.id, { height: n });
+    } else {
+      setRowHDraft(String(selectedRow.height));
+    }
+  }
 
   // Column detail commits
   function commitColumnX() {
@@ -298,6 +343,17 @@ export default function DesignerProperties({
     if (e.key === 'Escape') (e.target as HTMLInputElement).blur();
   }
 
+  const confirmDialog = (
+    <ConfirmDialog
+      open={confirmAction !== null}
+      message={confirmMessage}
+      confirmLabel="Excluir"
+      cancelLabel="Cancelar"
+      onConfirm={() => { confirmAction?.(); setConfirmAction(null); }}
+      onCancel={() => setConfirmAction(null)}
+    />
+  );
+
   if (!selectedId || (!selectedColumn && !selectedGroup && !selectedText && !selectedRow)) {
     return (
       <div className="designer-properties">
@@ -312,212 +368,202 @@ export default function DesignerProperties({
   // ── Text panel ──────────────────────────────────────────────────────────────
   if (selectedText) {
     return (
-      <div className="designer-properties">
-        <div className="designer-properties-header">Propriedades</div>
-        <div className="designer-properties-body">
-          <span className="designer-prop-type-badge">Texto</span>
+      <>
+        <div className="designer-properties">
+          <div className="designer-properties-header">Propriedades</div>
+          <div className="designer-properties-body">
+            <span className="designer-prop-type-badge">Texto</span>
 
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Texto</label>
-            <input
-              className="designer-prop-input"
-              value={selectedText.text}
-              onChange={e => onTextChange(selectedText.id, 'text', e.target.value)}
-            />
-          </div>
-
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Name</label>
-            <input
-              className="designer-prop-input"
-              value={selectedText.name}
-              onChange={e => onTextChange(selectedText.id, 'name', e.target.value)}
-            />
-          </div>
-
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Band</label>
-            <input
-              className="designer-prop-input"
-              value={selectedText.band === 'header' ? 'Header' : 'Detail'}
-              readOnly
-              style={{ opacity: 0.6 }}
-            />
-          </div>
-
-          <div className="designer-prop-divider" />
-
-          <div className="designer-prop-row">
             <div className="designer-prop-group">
-              <label className="designer-prop-label">X (PBU)</label>
+              <label className="designer-prop-label">Texto</label>
               <input
                 className="designer-prop-input"
-                type="number"
-                min={0}
-                value={xDraft}
-                onChange={e => setXDraft(e.target.value)}
-                onBlur={commitTextX}
-                onKeyDown={e => onEnter(e, commitTextX)}
+                value={selectedText.text}
+                onChange={e => onTextChange(selectedText.id, 'text', e.target.value)}
               />
             </div>
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">Y (PBU)</label>
-              <input
-                className="designer-prop-input"
-                type="number"
-                min={0}
-                value={yDraft}
-                onChange={e => setYDraft(e.target.value)}
-                onBlur={commitTextY}
-                onKeyDown={e => onEnter(e, commitTextY)}
-              />
-            </div>
-          </div>
 
-          <div className="designer-prop-row">
             <div className="designer-prop-group">
-              <label className="designer-prop-label">Width (PBU)</label>
+              <label className="designer-prop-label">Nome</label>
               <input
                 className="designer-prop-input"
-                type="number"
-                min={47}
-                value={widthDraft}
-                onChange={e => setWidthDraft(e.target.value)}
-                onBlur={commitTextW}
-                onKeyDown={e => onEnter(e, commitTextW)}
+                value={selectedText.name}
+                onChange={e => onTextChange(selectedText.id, 'name', e.target.value)}
               />
             </div>
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">Height (PBU)</label>
-              <input
-                className="designer-prop-input"
-                type="number"
-                min={16}
-                value={hDraft}
-                onChange={e => setHDraft(e.target.value)}
-                onBlur={commitTextH}
-                onKeyDown={e => onEnter(e, commitTextH)}
-              />
-            </div>
-          </div>
 
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Alinhamento</label>
-            <select
-              className="designer-prop-select"
-              value={selectedText.alignment ?? 0}
-              onChange={e => onTextAlignmentChange(selectedText.id, Number(e.target.value) as PBAlignment)}
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Banda</label>
+              <input
+                className="designer-prop-input"
+                value={selectedText.band === 'header' ? 'Header' : 'Detail'}
+                readOnly
+              />
+            </div>
+
+            <div className="designer-prop-divider" />
+            <div className="designer-prop-section-label">Geometria (PBU)</div>
+
+            <div className="designer-prop-row">
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">X</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={0}
+                  value={xDraft}
+                  onChange={e => setXDraft(e.target.value)}
+                  onBlur={commitTextX}
+                  onKeyDown={e => onEnter(e, commitTextX)}
+                />
+              </div>
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Y</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={0}
+                  value={yDraft}
+                  onChange={e => setYDraft(e.target.value)}
+                  onBlur={commitTextY}
+                  onKeyDown={e => onEnter(e, commitTextY)}
+                />
+              </div>
+            </div>
+
+            <div className="designer-prop-row">
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Largura</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={47}
+                  value={widthDraft}
+                  onChange={e => setWidthDraft(e.target.value)}
+                  onBlur={commitTextW}
+                  onKeyDown={e => onEnter(e, commitTextW)}
+                />
+              </div>
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Altura</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={16}
+                  value={hDraft}
+                  onChange={e => setHDraft(e.target.value)}
+                  onBlur={commitTextH}
+                  onKeyDown={e => onEnter(e, commitTextH)}
+                />
+              </div>
+            </div>
+
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Alinhamento</label>
+              <select
+                className="designer-prop-select"
+                value={selectedText.alignment ?? 0}
+                onChange={e => onTextAlignmentChange(selectedText.id, Number(e.target.value) as PBAlignment)}
+              >
+                {ALIGN_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="designer-prop-divider" />
+
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Linha</label>
+              <select
+                className="designer-prop-select"
+                value={selectedText.rowId ?? ''}
+                onChange={e => onTextSetRow(selectedText.id, e.target.value || undefined)}
+              >
+                <option value="">Livre</option>
+                {rows.filter(r => r.band === selectedText.band).map(r => (
+                  <option key={r.id} value={r.id}>Linha Y={r.y}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="designer-prop-divider" />
+
+            <button
+              className="btn btn-secondary"
+              style={{ fontSize: 12, padding: '5px 10px' }}
+              onClick={() => showConfirm('Excluir este texto?', () => onTextDelete(selectedText.id))}
             >
-              {ALIGN_OPTIONS.map(o => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
+              Excluir texto
+            </button>
           </div>
-
-          <div className="designer-prop-divider" />
-
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Linha</label>
-            <select
-              className="designer-prop-select"
-              value={selectedText.rowId ?? ''}
-              onChange={e => onTextSetRow(selectedText.id, e.target.value || undefined)}
-            >
-              <option value="">Livre</option>
-              {rows.filter(r => r.band === selectedText.band).map(r => (
-                <option key={r.id} value={r.id}>Linha Y={r.y}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="designer-prop-divider" />
-
-          <button
-            className="btn btn-secondary"
-            style={{ fontSize: 12, padding: '5px 10px' }}
-            onClick={() => onTextDelete(selectedText.id)}
-          >
-            Excluir texto
-          </button>
         </div>
-      </div>
+        {confirmDialog}
+      </>
     );
   }
 
   // ── Row panel ───────────────────────────────────────────────────────────────
   if (selectedRow) {
-    function commitRowY() {
-      const n = parseInt(rowYDraft, 10);
-      if (!isNaN(n) && n >= 0) {
-        onRowUpdate(selectedRow!.id, { y: n });
-      } else {
-        setRowYDraft(String(selectedRow!.y));
-      }
-    }
-    function commitRowH() {
-      const n = parseInt(rowHDraft, 10);
-      if (!isNaN(n) && n >= 16) {
-        onRowUpdate(selectedRow!.id, { height: n });
-      } else {
-        setRowHDraft(String(selectedRow!.height));
-      }
-    }
     return (
-      <div className="designer-properties">
-        <div className="designer-properties-header">Propriedades</div>
-        <div className="designer-properties-body">
-          <span className="designer-prop-type-badge">Linha</span>
+      <>
+        <div className="designer-properties">
+          <div className="designer-properties-header">Propriedades</div>
+          <div className="designer-properties-body">
+            <span className="designer-prop-type-badge">Linha</span>
 
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Band</label>
-            <input
-              className="designer-prop-input"
-              value={selectedRow.band === 'header' ? 'Header' : 'Detail'}
-              readOnly
-              style={{ opacity: 0.6 }}
-            />
-          </div>
-
-          <div className="designer-prop-divider" />
-
-          <div className="designer-prop-row">
             <div className="designer-prop-group">
-              <label className="designer-prop-label">Y (PBU)</label>
+              <label className="designer-prop-label">Banda</label>
               <input
                 className="designer-prop-input"
-                type="number"
-                min={0}
-                value={rowYDraft}
-                onChange={e => setRowYDraft(e.target.value)}
-                onBlur={commitRowY}
-                onKeyDown={e => onEnter(e, commitRowY)}
+                value={selectedRow.band === 'header' ? 'Header' : 'Detail'}
+                readOnly
               />
             </div>
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">Height (PBU)</label>
-              <input
-                className="designer-prop-input"
-                type="number"
-                min={16}
-                value={rowHDraft}
-                onChange={e => setRowHDraft(e.target.value)}
-                onBlur={commitRowH}
-                onKeyDown={e => onEnter(e, commitRowH)}
-              />
+
+            <div className="designer-prop-divider" />
+            <div className="designer-prop-section-label">Geometria (PBU)</div>
+
+            <div className="designer-prop-row">
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Y</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={0}
+                  value={rowYDraft}
+                  onChange={e => setRowYDraft(e.target.value)}
+                  onBlur={commitRowY}
+                  onKeyDown={e => onEnter(e, commitRowY)}
+                />
+              </div>
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Altura</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={16}
+                  value={rowHDraft}
+                  onChange={e => setRowHDraft(e.target.value)}
+                  onBlur={commitRowH}
+                  onKeyDown={e => onEnter(e, commitRowH)}
+                />
+              </div>
             </div>
+
+            <div className="designer-prop-divider" />
+
+            <button
+              className="btn btn-secondary"
+              style={{ fontSize: 12, padding: '5px 10px' }}
+              onClick={() => showConfirm('Excluir esta linha?', () => onRowDelete(selectedRow.id))}
+            >
+              Excluir linha
+            </button>
           </div>
-
-          <div className="designer-prop-divider" />
-
-          <button
-            className="btn btn-secondary"
-            style={{ fontSize: 12, padding: '5px 10px' }}
-            onClick={() => onRowDelete(selectedRow.id)}
-          >
-            Excluir linha
-          </button>
         </div>
-      </div>
+        {confirmDialog}
+      </>
     );
   }
 
@@ -529,120 +575,124 @@ export default function DesignerProperties({
       .filter((c): c is Column => !!c);
 
     return (
-      <div className="designer-properties">
-        <div className="designer-properties-header">Propriedades</div>
-        <div className="designer-properties-body">
-          <span className="designer-prop-type-badge">Grupo</span>
+      <>
+        <div className="designer-properties">
+          <div className="designer-properties-header">Propriedades</div>
+          <div className="designer-properties-body">
+            <span className="designer-prop-type-badge">Grupo</span>
 
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Título</label>
-            <input
-              className="designer-prop-input"
-              value={selectedGroup.title}
-              onChange={e => onGroupUpdate(selectedGroup.id, { title: e.target.value })}
-            />
-          </div>
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Título</label>
+              <input
+                className="designer-prop-input"
+                value={selectedGroup.title}
+                onChange={e => onGroupUpdate(selectedGroup.id, { title: e.target.value })}
+              />
+            </div>
 
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Alinhamento</label>
-            <select
-              className="designer-prop-select"
-              value={selectedGroup.alignment ?? 2}
-              onChange={e => onGroupUpdate(selectedGroup.id, { alignment: Number(e.target.value) as PBAlignment })}
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Alinhamento</label>
+              <select
+                className="designer-prop-select"
+                value={selectedGroup.alignment ?? 2}
+                onChange={e => onGroupUpdate(selectedGroup.id, { alignment: Number(e.target.value) as PBAlignment })}
+              >
+                {ALIGN_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="designer-prop-divider" />
+            <div className="designer-prop-section-label">Geometria (PBU)</div>
+
+            <div className="designer-prop-row">
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">X</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={0}
+                  value={xDraft}
+                  onChange={e => setXDraft(e.target.value)}
+                  onBlur={commitGroupX}
+                  onKeyDown={e => onEnter(e, commitGroupX)}
+                />
+                {selectedGroup.customX === undefined && geo && (
+                  <span className="designer-prop-derived">derivado</span>
+                )}
+              </div>
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Y</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={0}
+                  value={yDraft}
+                  onChange={e => setYDraft(e.target.value)}
+                  onBlur={commitGroupY}
+                  onKeyDown={e => onEnter(e, commitGroupY)}
+                />
+              </div>
+            </div>
+
+            <div className="designer-prop-row">
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Largura</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={47}
+                  value={widthDraft}
+                  onChange={e => setWidthDraft(e.target.value)}
+                  onBlur={commitGroupW}
+                  onKeyDown={e => onEnter(e, commitGroupW)}
+                />
+                {selectedGroup.customWidth === undefined && geo && (
+                  <span className="designer-prop-derived">derivado</span>
+                )}
+              </div>
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Altura</label>
+                <input
+                  className="designer-prop-input"
+                  type="number"
+                  min={16}
+                  value={hDraft}
+                  onChange={e => setHDraft(e.target.value)}
+                  onBlur={commitGroupH}
+                  onKeyDown={e => onEnter(e, commitGroupH)}
+                />
+              </div>
+            </div>
+
+            <div className="designer-prop-divider" />
+
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Colunas ({members.length})</label>
+              <div className="designer-prop-members">
+                {members.map(c => (
+                  <div key={c.id} className="designer-prop-member" title={c.header}>{c.name}</div>
+                ))}
+                {members.length === 0 && (
+                  <div className="designer-prop-member" style={{ opacity: 0.5 }}>(sem colunas)</div>
+                )}
+              </div>
+            </div>
+
+            <div className="designer-prop-divider" />
+
+            <button
+              className="btn btn-secondary"
+              style={{ fontSize: 12, padding: '5px 10px' }}
+              onClick={() => showConfirm('Excluir este grupo?', () => onGroupDelete(selectedGroup.id))}
             >
-              {ALIGN_OPTIONS.map(o => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
+              Excluir grupo
+            </button>
           </div>
-
-          <div className="designer-prop-divider" />
-
-          <div className="designer-prop-row">
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">X (PBU)</label>
-              <input
-                className="designer-prop-input"
-                type="number"
-                min={0}
-                value={xDraft}
-                onChange={e => setXDraft(e.target.value)}
-                onBlur={commitGroupX}
-                onKeyDown={e => onEnter(e, commitGroupX)}
-              />
-              {selectedGroup.customX === undefined && geo && (
-                <span className="designer-prop-derived">derivado</span>
-              )}
-            </div>
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">Y (PBU)</label>
-              <input
-                className="designer-prop-input"
-                type="number"
-                min={0}
-                value={yDraft}
-                onChange={e => setYDraft(e.target.value)}
-                onBlur={commitGroupY}
-                onKeyDown={e => onEnter(e, commitGroupY)}
-              />
-            </div>
-          </div>
-
-          <div className="designer-prop-row">
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">Width (PBU)</label>
-              <input
-                className="designer-prop-input"
-                type="number"
-                min={47}
-                value={widthDraft}
-                onChange={e => setWidthDraft(e.target.value)}
-                onBlur={commitGroupW}
-                onKeyDown={e => onEnter(e, commitGroupW)}
-              />
-              {selectedGroup.customWidth === undefined && geo && (
-                <span className="designer-prop-derived">derivado</span>
-              )}
-            </div>
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">Height (PBU)</label>
-              <input
-                className="designer-prop-input"
-                type="number"
-                min={16}
-                value={hDraft}
-                onChange={e => setHDraft(e.target.value)}
-                onBlur={commitGroupH}
-                onKeyDown={e => onEnter(e, commitGroupH)}
-              />
-            </div>
-          </div>
-
-          <div className="designer-prop-divider" />
-
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Colunas ({members.length})</label>
-            <div className="designer-prop-members">
-              {members.map(c => (
-                <div key={c.id} className="designer-prop-member" title={c.header}>{c.name}</div>
-              ))}
-              {members.length === 0 && (
-                <div className="designer-prop-member" style={{ opacity: 0.5 }}>(sem colunas)</div>
-              )}
-            </div>
-          </div>
-
-          <div className="designer-prop-divider" />
-
-          <button
-            className="btn btn-secondary"
-            style={{ fontSize: 12, padding: '5px 10px' }}
-            onClick={() => onGroupDelete(selectedGroup.id)}
-          >
-            Excluir grupo
-          </button>
         </div>
-      </div>
+        {confirmDialog}
+      </>
     );
   }
 
@@ -653,296 +703,314 @@ export default function DesignerProperties({
     || col.headerCustomWidth !== undefined || col.headerCustomHeight !== undefined;
 
   return (
-    <div className="designer-properties">
-      <div className="designer-properties-header">Propriedades</div>
-      <div className="designer-properties-body">
-        <span className="designer-prop-type-badge">Column</span>
+    <>
+      <div className="designer-properties">
+        <div className="designer-properties-header">Propriedades</div>
+        <div className="designer-properties-body">
+          <span className="designer-prop-type-badge">Coluna</span>
 
-        <div className="designer-prop-group">
-          <label className="designer-prop-label">Name</label>
-          <input
-            className="designer-prop-input"
-            value={col.name}
-            onChange={e => onColumnChangeById(col.id, 'name', e.target.value)}
-          />
-        </div>
-
-        {col.hasHeader !== false && (
           <div className="designer-prop-group">
-            <label className="designer-prop-label">Header</label>
+            <label className="designer-prop-label">Nome</label>
             <input
               className="designer-prop-input"
-              value={col.header}
-              onChange={e => onColumnChangeById(col.id, 'header', e.target.value)}
+              value={col.name}
+              onChange={e => onColumnChangeById(col.id, 'name', e.target.value)}
             />
           </div>
-        )}
 
-        <div className="designer-prop-group">
-          <label className="designer-prop-label">MAX</label>
-          <input
-            className="designer-prop-input"
-            value={col.maxChars}
-            onChange={e => onColumnChangeById(col.id, 'maxChars', e.target.value)}
-            placeholder="(auto)"
-          />
-        </div>
+          {col.hasHeader !== false && (
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Cabeçalho</label>
+              <input
+                className="designer-prop-input"
+                value={col.header}
+                onChange={e => onColumnChangeById(col.id, 'header', e.target.value)}
+              />
+            </div>
+          )}
 
-        <div className="designer-prop-divider" />
-        <div className="designer-prop-section-label">Detail</div>
-
-        <div className="designer-prop-row">
           <div className="designer-prop-group">
-            <label className="designer-prop-label">X (PBU)</label>
+            <label className="designer-prop-label">MÁX</label>
             <input
               className="designer-prop-input"
-              type="number"
-              min={0}
-              value={xDraft}
-              onChange={e => setXDraft(e.target.value)}
-              onBlur={commitColumnX}
-              onKeyDown={e => onEnter(e, commitColumnX)}
+              value={col.maxChars}
+              onChange={e => onColumnChangeById(col.id, 'maxChars', e.target.value)}
+              placeholder="(auto)"
             />
           </div>
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Y (PBU)</label>
-            <input
-              className="designer-prop-input"
-              type="number"
-              min={0}
-              value={yDraft}
-              onChange={e => setYDraft(e.target.value)}
-              onBlur={commitColumnY}
-              onKeyDown={e => onEnter(e, commitColumnY)}
-            />
-          </div>
-        </div>
 
-        <div className="designer-prop-row">
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Width (PBU)</label>
-            <div className="designer-prop-width-row">
+          <div className="designer-prop-divider" />
+          <div className="designer-prop-section-label">Detalhe (PBU)</div>
+
+          <div className="designer-prop-row">
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">X</label>
               <input
                 className="designer-prop-input"
                 type="number"
-                min={47}
-                value={widthDraft}
-                onChange={e => setWidthDraft(e.target.value)}
-                onBlur={commitColumnW}
-                onKeyDown={e => onEnter(e, commitColumnW)}
+                min={0}
+                value={xDraft}
+                onChange={e => setXDraft(e.target.value)}
+                onBlur={commitColumnX}
+                onKeyDown={e => onEnter(e, commitColumnX)}
               />
-              <span className={`designer-prop-mode-badge designer-prop-mode-badge--${isCustom ? 'custom' : 'auto'}`}>
-                {isCustom ? 'C' : 'A'}
-              </span>
             </div>
-            {isCustom && (
-              <button
-                className="btn btn-secondary"
-                style={{ fontSize: 11, padding: '3px 8px', marginTop: 4 }}
-                onClick={() => onColumnResetToAuto(col.id)}
-              >
-                Resetar Auto
-              </button>
-            )}
-          </div>
-          <div className="designer-prop-group">
-            <label className="designer-prop-label">Height (PBU)</label>
-            <input
-              className="designer-prop-input"
-              type="number"
-              min={16}
-              value={hDraft}
-              onChange={e => setHDraft(e.target.value)}
-              onBlur={commitColumnH}
-              onKeyDown={e => onEnter(e, commitColumnH)}
-            />
-          </div>
-        </div>
-
-        <div className="designer-prop-group">
-          <label className="designer-prop-label">D.Align</label>
-          <select
-            className="designer-prop-select"
-            value={col.columnAlignment ?? 0}
-            onChange={e => onColumnAlignmentChange(col.id, 'columnAlignment', Number(e.target.value) as PBAlignment)}
-          >
-            {ALIGN_OPTIONS.map(o => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="designer-prop-group">
-          <label className="designer-prop-label">Linha Detail</label>
-          <select
-            className="designer-prop-select"
-            value={col.detailRowId ?? ''}
-            onChange={e => onColumnSetDetailRow(col.id, e.target.value || undefined)}
-          >
-            <option value="">Livre</option>
-            {rows.filter(r => r.band === 'detail').map(r => (
-              <option key={r.id} value={r.id}>Linha Y={r.y}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="designer-prop-divider" />
-        <div className="designer-prop-section-label">Header Text</div>
-
-        {col.hasHeader === false ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <p className="designer-prop-empty" style={{ margin: 0 }}>Esta coluna não possui Header.</p>
-            <button
-              className="btn btn-secondary"
-              style={{ fontSize: 11, padding: '3px 8px' }}
-              onClick={() => onColumnAddHeader(col.id)}
-            >
-              Adicionar Header
-            </button>
-          </div>
-        ) : (
-          <>
-            <div className="designer-prop-row">
-              <div className="designer-prop-group">
-                <label className="designer-prop-label">H.X (PBU)</label>
-                <input
-                  className="designer-prop-input"
-                  type="number"
-                  min={0}
-                  value={hdrXDraft}
-                  onChange={e => setHdrXDraft(e.target.value)}
-                  onBlur={commitHdrX}
-                  onKeyDown={e => onEnter(e, commitHdrX)}
-                />
-                {col.headerCustomX === undefined && (
-                  <span className="designer-prop-derived">herdado</span>
-                )}
-              </div>
-              <div className="designer-prop-group">
-                <label className="designer-prop-label">H.Y (PBU)</label>
-                <input
-                  className="designer-prop-input"
-                  type="number"
-                  min={0}
-                  value={hdrYDraft}
-                  onChange={e => setHdrYDraft(e.target.value)}
-                  onBlur={commitHdrY}
-                  onKeyDown={e => onEnter(e, commitHdrY)}
-                />
-                {col.headerCustomY === undefined && (
-                  <span className="designer-prop-derived">padrão</span>
-                )}
-              </div>
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Y</label>
+              <input
+                className="designer-prop-input"
+                type="number"
+                min={0}
+                value={yDraft}
+                onChange={e => setYDraft(e.target.value)}
+                onBlur={commitColumnY}
+                onKeyDown={e => onEnter(e, commitColumnY)}
+              />
             </div>
+          </div>
 
-            <div className="designer-prop-row">
-              <div className="designer-prop-group">
-                <label className="designer-prop-label">H.W (PBU)</label>
+          <div className="designer-prop-row">
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Largura</label>
+              <div className="designer-prop-width-row">
                 <input
                   className="designer-prop-input"
                   type="number"
                   min={47}
-                  value={hdrWDraft}
-                  onChange={e => setHdrWDraft(e.target.value)}
-                  onBlur={commitHdrW}
-                  onKeyDown={e => onEnter(e, commitHdrW)}
+                  value={widthDraft}
+                  onChange={e => setWidthDraft(e.target.value)}
+                  onBlur={commitColumnW}
+                  onKeyDown={e => onEnter(e, commitColumnW)}
                 />
-                {col.headerCustomWidth === undefined && (
-                  <span className="designer-prop-derived">herdado</span>
-                )}
+                <span
+                  className={`designer-prop-mode-badge designer-prop-mode-badge--${isCustom ? 'custom' : 'auto'}`}
+                  title={isCustom ? 'Largura personalizada — clique duplo no handle para voltar ao automático' : 'Largura calculada automaticamente'}
+                >
+                  {isCustom ? 'Custom' : 'Auto'}
+                </span>
               </div>
-              <div className="designer-prop-group">
-                <label className="designer-prop-label">H.H (PBU)</label>
-                <input
-                  className="designer-prop-input"
-                  type="number"
-                  min={16}
-                  value={hdrHDraft}
-                  onChange={e => setHdrHDraft(e.target.value)}
-                  onBlur={commitHdrH}
-                  onKeyDown={e => onEnter(e, commitHdrH)}
-                />
-                {col.headerCustomHeight === undefined && (
-                  <span className="designer-prop-derived">padrão</span>
-                )}
-              </div>
-            </div>
-
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">H.Align</label>
-              <select
-                className="designer-prop-select"
-                value={col.textAlignment ?? 2}
-                onChange={e => onColumnAlignmentChange(col.id, 'textAlignment', Number(e.target.value) as PBAlignment)}
-              >
-                {ALIGN_OPTIONS.map(o => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="designer-prop-group">
-              <label className="designer-prop-label">Linha Header</label>
-              <select
-                className="designer-prop-select"
-                value={col.headerRowId ?? ''}
-                onChange={e => onColumnSetHeaderRow(col.id, e.target.value || undefined)}
-              >
-                <option value="">Livre</option>
-                {rows.filter(r => r.band === 'header').map(r => (
-                  <option key={r.id} value={r.id}>Linha Y={r.y}</option>
-                ))}
-              </select>
-            </div>
-
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
-              {hasHdrCustom && (
+              {isCustom && (
                 <button
                   className="btn btn-secondary"
-                  style={{ fontSize: 11, padding: '3px 8px' }}
-                  onClick={() => onColumnSetHeaderGeometry(col.id, {
-                    headerCustomX: undefined,
-                    headerCustomY: undefined,
-                    headerCustomWidth: undefined,
-                    headerCustomHeight: undefined,
-                  })}
+                  style={{ fontSize: 11, padding: '3px 8px', marginTop: 4 }}
+                  onClick={() => onColumnResetToAuto(col.id)}
                 >
-                  Resetar Header
+                  Voltar ao Auto
                 </button>
               )}
+            </div>
+            <div className="designer-prop-group">
+              <label className="designer-prop-label">Altura</label>
+              <input
+                className="designer-prop-input"
+                type="number"
+                min={16}
+                value={hDraft}
+                onChange={e => setHDraft(e.target.value)}
+                onBlur={commitColumnH}
+                onKeyDown={e => onEnter(e, commitColumnH)}
+              />
+            </div>
+          </div>
+
+          <div className="designer-prop-group">
+            <label className="designer-prop-label">Alin. Detalhe</label>
+            <select
+              className="designer-prop-select"
+              value={col.columnAlignment ?? 0}
+              onChange={e => onColumnAlignmentChange(col.id, 'columnAlignment', Number(e.target.value) as PBAlignment)}
+            >
+              {ALIGN_OPTIONS.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="designer-prop-group">
+            <label className="designer-prop-label">Linha do Detalhe</label>
+            <select
+              className="designer-prop-select"
+              value={col.detailRowId ?? ''}
+              onChange={e => onColumnSetDetailRow(col.id, e.target.value || undefined)}
+            >
+              <option value="">Livre</option>
+              {rows.filter(r => r.band === 'detail').map(r => (
+                <option key={r.id} value={r.id}>Linha Y={r.y}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="designer-prop-divider" />
+          <div className="designer-prop-section-label">Texto do Cabeçalho</div>
+
+          {col.hasHeader === false ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <p className="designer-prop-empty" style={{ margin: 0 }}>Esta coluna não possui cabeçalho.</p>
+              <button
+                className="btn btn-secondary"
+                style={{ fontSize: 11, padding: '3px 8px' }}
+                onClick={() => onColumnAddHeader(col.id)}
+              >
+                Adicionar Cabeçalho
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Alinhamento</label>
+                <select
+                  className="designer-prop-select"
+                  value={col.textAlignment ?? 2}
+                  onChange={e => onColumnAlignmentChange(col.id, 'textAlignment', Number(e.target.value) as PBAlignment)}
+                >
+                  {ALIGN_OPTIONS.map(o => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="designer-prop-group">
+                <label className="designer-prop-label">Linha do Cabeçalho</label>
+                <select
+                  className="designer-prop-select"
+                  value={col.headerRowId ?? ''}
+                  onChange={e => onColumnSetHeaderRow(col.id, e.target.value || undefined)}
+                >
+                  <option value="">Livre</option>
+                  {rows.filter(r => r.band === 'header').map(r => (
+                    <option key={r.id} value={r.id}>Linha Y={r.y}</option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                className="designer-prop-geo-toggle"
+                onClick={() => setHeaderGeoExpanded(v => !v)}
+                aria-expanded={headerGeoExpanded}
+              >
+                <span>Geometria (PBU)</span>
+                <span className={`designer-prop-geo-toggle-icon${headerGeoExpanded ? ' designer-prop-geo-toggle-icon--open' : ''}`}>▸</span>
+              </button>
+
+              {headerGeoExpanded && (
+                <>
+                  <div className="designer-prop-row">
+                    <div className="designer-prop-group">
+                      <label className="designer-prop-label">X</label>
+                      <input
+                        className="designer-prop-input"
+                        type="number"
+                        min={0}
+                        value={hdrXDraft}
+                        onChange={e => setHdrXDraft(e.target.value)}
+                        onBlur={commitHdrX}
+                        onKeyDown={e => onEnter(e, commitHdrX)}
+                      />
+                      {col.headerCustomX === undefined && (
+                        <span className="designer-prop-derived">herdado</span>
+                      )}
+                    </div>
+                    <div className="designer-prop-group">
+                      <label className="designer-prop-label">Y</label>
+                      <input
+                        className="designer-prop-input"
+                        type="number"
+                        min={0}
+                        value={hdrYDraft}
+                        onChange={e => setHdrYDraft(e.target.value)}
+                        onBlur={commitHdrY}
+                        onKeyDown={e => onEnter(e, commitHdrY)}
+                      />
+                      {col.headerCustomY === undefined && (
+                        <span className="designer-prop-derived">padrão</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="designer-prop-row">
+                    <div className="designer-prop-group">
+                      <label className="designer-prop-label">Largura</label>
+                      <input
+                        className="designer-prop-input"
+                        type="number"
+                        min={47}
+                        value={hdrWDraft}
+                        onChange={e => setHdrWDraft(e.target.value)}
+                        onBlur={commitHdrW}
+                        onKeyDown={e => onEnter(e, commitHdrW)}
+                      />
+                      {col.headerCustomWidth === undefined && (
+                        <span className="designer-prop-derived">herdado</span>
+                      )}
+                    </div>
+                    <div className="designer-prop-group">
+                      <label className="designer-prop-label">Altura</label>
+                      <input
+                        className="designer-prop-input"
+                        type="number"
+                        min={16}
+                        value={hdrHDraft}
+                        onChange={e => setHdrHDraft(e.target.value)}
+                        onBlur={commitHdrH}
+                        onKeyDown={e => onEnter(e, commitHdrH)}
+                      />
+                      {col.headerCustomHeight === undefined && (
+                        <span className="designer-prop-derived">padrão</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {hasHdrCustom && (
+                    <button
+                      className="btn btn-secondary"
+                      style={{ fontSize: 11, padding: '3px 8px' }}
+                      onClick={() => onColumnSetHeaderGeometry(col.id, {
+                        headerCustomX: undefined,
+                        headerCustomY: undefined,
+                        headerCustomWidth: undefined,
+                        headerCustomHeight: undefined,
+                      })}
+                    >
+                      Resetar Cabeçalho
+                    </button>
+                  )}
+                </>
+              )}
+
               <button
                 className="btn btn-secondary"
                 style={{ fontSize: 11, padding: '3px 8px' }}
                 onClick={() => onColumnRemoveHeader(col.id)}
               >
-                Remover Header
+                Remover Cabeçalho
               </button>
-            </div>
-          </>
-        )}
+            </>
+          )}
 
-        <div className="designer-prop-divider" />
+          <div className="designer-prop-divider" />
 
-        <div className="designer-prop-group">
-          <label className="designer-prop-label">Mock Value</label>
-          <input
-            className="designer-prop-input"
-            value={col.mockValue ?? ''}
-            onChange={e => onColumnChangeById(col.id, 'mockValue', e.target.value)}
-            placeholder="(gerado automaticamente)"
-          />
+          <div className="designer-prop-group">
+            <label className="designer-prop-label">Valor Mock</label>
+            <input
+              className="designer-prop-input"
+              value={col.mockValue ?? ''}
+              onChange={e => onColumnChangeById(col.id, 'mockValue', e.target.value)}
+              placeholder="(gerado automaticamente)"
+            />
+          </div>
+
+          <div className="designer-prop-divider" />
+
+          <button
+            className="btn btn-secondary"
+            style={{ fontSize: 12, padding: '5px 10px' }}
+            onClick={() => showConfirm('Excluir esta coluna?', () => onColumnDelete(col.id))}
+          >
+            Excluir coluna
+          </button>
         </div>
-
-        <div className="designer-prop-divider" />
-
-        <button
-          className="btn btn-secondary"
-          style={{ fontSize: 12, padding: '5px 10px' }}
-          onClick={() => onColumnDelete(col.id)}
-        >
-          Excluir coluna
-        </button>
       </div>
-    </div>
+      {confirmDialog}
+    </>
   );
 }
