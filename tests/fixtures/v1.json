@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "columns": [
+    { "name": "col_id", "header": "ID", "maxChars": "10" },
+    { "name": "col_nome", "header": "Nome", "maxChars": "30", "mockValue": "João Silva" }
+  ]
+}

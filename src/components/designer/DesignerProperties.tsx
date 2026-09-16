@@ -1,7 +1,29 @@
 import { useState, useEffect } from 'react';
-import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType, PBAlignment } from '../../types';
+import type { Column, ColumnGroup, DWText, DesignerRow, SelectionType, PBAlignment, PropertyOverrides } from '../../types';
 import { computeGroupGeometry, DW_OBJ_Y, DW_OBJ_HEIGHT, DW_HEADER_Y_WITH_GROUP } from '../../lib/dw-coords';
+import { resolveEffective, COLUMN_SYSTEM_DEFAULTS, TEXT_SYSTEM_DEFAULTS } from '../../domain/effective-properties';
+import type { DWObject, StandardRegistry } from '../../domain/effective-properties';
+import { resolveStandard } from '../../domain/standards-registry';
 import ConfirmDialog from '../ConfirmDialog';
+
+const REGISTRY: StandardRegistry = {
+  resolve(id, version) {
+    try { return resolveStandard(id, version); } catch { return undefined; }
+  },
+};
+
+function columnAsDWObject(col: Column): DWObject {
+  const overrides: PropertyOverrides = {};
+  if (col.columnAlignment !== undefined) overrides['detail.alignment'] = col.columnAlignment;
+  if (col.textAlignment !== undefined) overrides['header.alignment'] = col.textAlignment;
+  return { overrides: Object.keys(overrides).length ? overrides : undefined };
+}
+
+function textAsDWObject(text: DWText): DWObject {
+  const overrides: PropertyOverrides = {};
+  if (text.alignment !== undefined) overrides['alignment'] = text.alignment;
+  return { overrides: Object.keys(overrides).length ? overrides : undefined };
+}
 
 const ALIGN_OPTIONS: { value: PBAlignment; label: string }[] = [
   { value: 0, label: 'Esquerda' },
@@ -39,6 +61,7 @@ interface Props {
   onTextAlignmentChange: (textId: string, value: PBAlignment) => void;
   onTextSetGeometry: (textId: string, changes: Partial<Pick<DWText, 'x' | 'y' | 'width' | 'height'>>) => void;
   onTextDelete: (textId: string) => void;
+  onColumnClearAlignment: (colId: string, field: 'textAlignment' | 'columnAlignment') => void;
   onRowUpdate: (rowId: string, changes: { y?: number; height?: number }) => void;
   onRowDelete: (rowId: string) => void;
   onColumnSetDetailRow: (colId: string, rowId: string | undefined) => void;
@@ -54,6 +77,7 @@ export default function DesignerProperties({
   onGroupUpdate, onGroupDelete, onGroupSetGeometry,
   onTextChange, onTextAlignmentChange, onTextSetGeometry, onTextDelete,
   onRowUpdate, onRowDelete, onColumnSetDetailRow, onColumnSetHeaderRow, onTextSetRow,
+  onColumnClearAlignment,
 }: Props) {
   const selectedColumn = selectedType === 'column' ? (columns.find(c => c.id === selectedId) ?? null) : null;
   const selectedGroup = selectedType === 'group' ? (groups.find(g => g.id === selectedId) ?? null) : null;
@@ -367,6 +391,9 @@ export default function DesignerProperties({
 
   // ── Text panel ──────────────────────────────────────────────────────────────
   if (selectedText) {
+    const textAlignEff = resolveEffective<PBAlignment>(
+      textAsDWObject(selectedText), 'alignment', REGISTRY, TEXT_SYSTEM_DEFAULTS,
+    );
     return (
       <>
         <div className="designer-properties">
@@ -462,13 +489,16 @@ export default function DesignerProperties({
               <label className="designer-prop-label">Alinhamento</label>
               <select
                 className="designer-prop-select"
-                value={selectedText.alignment ?? 0}
+                value={textAlignEff.value}
                 onChange={e => onTextAlignmentChange(selectedText.id, Number(e.target.value) as PBAlignment)}
               >
                 {ALIGN_OPTIONS.map(o => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
+              {textAlignEff.source === 'standard' && (
+                <span className="designer-prop-derived" title={`Padrão: ${textAlignEff.standardId}`}>herdado</span>
+              )}
             </div>
 
             <div className="designer-prop-divider" />
@@ -698,6 +728,9 @@ export default function DesignerProperties({
 
   // ── Column panel ────────────────────────────────────────────────────────────
   const col = selectedColumn!;
+  const colDWObj = columnAsDWObject(col);
+  const detailAlignEff = resolveEffective<PBAlignment>(colDWObj, 'detail.alignment', REGISTRY, COLUMN_SYSTEM_DEFAULTS);
+  const headerAlignEff = resolveEffective<PBAlignment>(colDWObj, 'header.alignment', REGISTRY, COLUMN_SYSTEM_DEFAULTS);
   const isCustom = col.widthMode === 'custom';
   const hasHdrCustom = col.headerCustomX !== undefined || col.headerCustomY !== undefined
     || col.headerCustomWidth !== undefined || col.headerCustomHeight !== undefined;
@@ -817,13 +850,22 @@ export default function DesignerProperties({
             <label className="designer-prop-label">Alin. Detalhe</label>
             <select
               className="designer-prop-select"
-              value={col.columnAlignment ?? 0}
+              value={detailAlignEff.value}
               onChange={e => onColumnAlignmentChange(col.id, 'columnAlignment', Number(e.target.value) as PBAlignment)}
             >
               {ALIGN_OPTIONS.map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
+            {detailAlignEff.source === 'override' && (
+              <span className="designer-prop-source">
+                customizado
+                <button className="designer-prop-source-reset" title="Restaurar ao padrão" onClick={() => onColumnClearAlignment(col.id, 'columnAlignment')}>↩</button>
+              </span>
+            )}
+            {detailAlignEff.source === 'standard' && (
+              <span className="designer-prop-derived" title={`Padrão: ${detailAlignEff.standardId}`}>herdado</span>
+            )}
           </div>
 
           <div className="designer-prop-group">
@@ -860,13 +902,22 @@ export default function DesignerProperties({
                 <label className="designer-prop-label">Alinhamento</label>
                 <select
                   className="designer-prop-select"
-                  value={col.textAlignment ?? 2}
+                  value={headerAlignEff.value}
                   onChange={e => onColumnAlignmentChange(col.id, 'textAlignment', Number(e.target.value) as PBAlignment)}
                 >
                   {ALIGN_OPTIONS.map(o => (
                     <option key={o.value} value={o.value}>{o.label}</option>
                   ))}
                 </select>
+                {headerAlignEff.source === 'override' && (
+                  <span className="designer-prop-source">
+                    customizado
+                    <button className="designer-prop-source-reset" title="Restaurar ao padrão" onClick={() => onColumnClearAlignment(col.id, 'textAlignment')}>↩</button>
+                  </span>
+                )}
+                {headerAlignEff.source === 'standard' && (
+                  <span className="designer-prop-derived" title={`Padrão: ${headerAlignEff.standardId}`}>herdado</span>
+                )}
               </div>
 
               <div className="designer-prop-group">

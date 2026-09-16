@@ -19,6 +19,7 @@ interface Props {
   onImport: (data: { columns: Column[]; groups: ColumnGroup[]; texts?: DWText[]; rows?: DesignerRow[] }) => void;
   onColumnChangeById: (id: string, field: 'name' | 'header' | 'maxChars' | 'mockValue', value: string) => void;
   onColumnAlignmentChange: (colId: string, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) => void;
+  onColumnClearAlignment: (colId: string, field: 'textAlignment' | 'columnAlignment') => void;
   onColumnResetToAuto: (colId: string) => void;
   onColumnSetWidth: (colId: string, width: number) => void;
   onReorder: (newColumns: Column[]) => void;
@@ -74,7 +75,7 @@ export default function Designer({
   columns, groups, texts, rows, result,
   canUndo, canRedo,
   onNew, onImport,
-  onColumnChangeById, onColumnAlignmentChange,
+  onColumnChangeById, onColumnAlignmentChange, onColumnClearAlignment,
   onColumnResetToAuto, onColumnSetWidth,
   onReorder, onAddColumn, onRecalculateX,
   onGroupUpdate, onGroupDelete,
@@ -334,6 +335,7 @@ export default function Designer({
             selectedType={selectedType}
             onColumnChangeById={onColumnChangeById}
             onColumnAlignmentChange={onColumnAlignmentChange}
+            onColumnClearAlignment={onColumnClearAlignment}
             onColumnSetWidth={onColumnSetWidth}
             onColumnResetToAuto={onColumnResetToAuto}
             onColumnSetXY={onColumnSetXY}

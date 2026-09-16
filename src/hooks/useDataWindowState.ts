@@ -1,10 +1,13 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { Column, ColumnGroup, DWText, DesignerRow, PBAlignment, CalculatorConfig } from '../types';
-import { recalculate, recalculateXPositions } from '../lib/calculator';
-import { DW_MIN_COLUMN_WIDTH, DW_OBJ_Y, DW_OBJ_HEIGHT, DW_HEADER_Y_WITH_GROUP } from '../lib/dw-coords';
+import { recalculate } from '../lib/calculator';
 import { generate } from '../lib/generator';
 import { saveState, loadState, clearState } from '../lib/persistence';
 import { resolveColBindings, resolveTextBindings } from '../lib/row-bindings';
+import * as ColOps from '../domain/operations/column-ops';
+import * as GrpOps from '../domain/operations/group-ops';
+import * as TxtOps from '../domain/operations/text-ops';
+import * as RowOps from '../domain/operations/row-ops';
 
 interface AppSnapshot {
   columns: Column[];
@@ -22,7 +25,6 @@ export function useDataWindowState(config: CalculatorConfig) {
   const [undoStack, setUndoStack] = useState<AppSnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<AppSnapshot[]>([]);
 
-  // Carrega estado salvo na primeira renderização
   useEffect(() => {
     const saved = loadState();
     if (saved) {
@@ -35,7 +37,6 @@ export function useDataWindowState(config: CalculatorConfig) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Recalcula colunas quando config muda (pula o primeiro render)
   const isFirstConfigRender = useRef(true);
   useEffect(() => {
     if (isFirstConfigRender.current) { isFirstConfigRender.current = false; return; }
@@ -43,13 +44,11 @@ export function useDataWindowState(config: CalculatorConfig) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 
-  // Auto-salva quando o estado do domínio muda (após carga inicial)
   useEffect(() => {
     if (!loaded) return;
     saveState(columns, groups, texts, rows);
   }, [columns, groups, texts, rows, loaded]);
 
-  // Markup gerado em tempo real
   const result = useMemo(() => {
     if (columns.length === 0 && texts.length === 0) return '';
     try { return generate(resolveColBindings(columns, rows), groups, resolveTextBindings(texts, rows)); }
@@ -78,7 +77,6 @@ export function useDataWindowState(config: CalculatorConfig) {
     setRows(data.rows ?? []);
   }
 
-  // Chamado quando StepOne termina o parse; reseta grupos pois é um novo DataWindow
   function parsedFromStepOne(parsed: Column[]) {
     setGroups([]);
     setColumns(recalculate(parsed, config));
@@ -130,112 +128,74 @@ export function useDataWindowState(config: CalculatorConfig) {
   // --- Operações de Coluna ---
 
   function handleColumnChange(index: number, field: 'name' | 'header' | 'maxChars' | 'mockValue', value: string) {
-    const updated = columns.map((col, i) => (i === index ? { ...col, [field]: value } : col));
-    const needsRecalc = field === 'header' || field === 'maxChars';
-    setColumns(needsRecalc ? recalculate(updated, config) : updated);
+    setColumns(prev => ColOps.changeColumn(prev, index, field, value, config));
   }
 
   function handleColumnPaste(startIndex: number, field: 'header' | 'maxChars' | 'mockValue', lines: string[]) {
-    const updated = columns.map((col, i) => {
-      const lineIndex = i - startIndex;
-      if (lineIndex < 0 || lineIndex >= lines.length) return col;
-      return { ...col, [field]: lines[lineIndex] };
-    });
-    setColumns(recalculate(updated, config));
+    setColumns(prev => ColOps.pasteColumn(prev, startIndex, field, lines, config));
   }
 
   function handleAddColumn(atIndex: number) {
-    const name = `nova_coluna_${columns.length + 1}`;
-    const newCol: Column = { id: crypto.randomUUID(), name, header: '', maxChars: '', width: null, x: null };
-    const updated = [...columns.slice(0, atIndex), newCol, ...columns.slice(atIndex)];
-    setColumns(recalculate(updated, config));
+    setColumns(prev => ColOps.addColumn(prev, atIndex, config));
   }
 
   function handleAddColumnNoHeader(atIndex: number) {
-    const name = `nova_coluna_${columns.length + 1}`;
-    const newCol: Column = { id: crypto.randomUUID(), name, header: '', maxChars: '', width: null, x: null, hasHeader: false };
-    const updated = [...columns.slice(0, atIndex), newCol, ...columns.slice(atIndex)];
-    setColumns(recalculate(updated, config));
+    setColumns(prev => ColOps.addColumnNoHeader(prev, atIndex, config));
   }
 
   function handleRemoveColumn(index: number) {
-    const removedId = columns[index].id;
-    setGroups(prev =>
-      prev
-        .map(g => ({ ...g, columnIds: g.columnIds.filter(id => id !== removedId) }))
-        .filter(g => g.columnIds.length > 0),
-    );
-    setColumns(recalculate(columns.filter((_, i) => i !== index), config));
+    const { columns: newCols, groups: newGrps } = ColOps.removeColumn(columns, groups, index, config);
+    setColumns(newCols);
+    setGroups(newGrps);
   }
 
   function handleDuplicateColumn(index: number) {
-    const src = columns[index];
-    const copy: Column = { ...src, id: crypto.randomUUID(), name: `${src.name}_copia` };
-    const updated = [...columns.slice(0, index + 1), copy, ...columns.slice(index + 1)];
-    setColumns(recalculate(updated, config));
+    setColumns(prev => ColOps.duplicateColumn(prev, index, config));
   }
 
   function handleColumnAlignmentChange(index: number, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
     pushSnapshot();
-    setColumns(columns.map((col, i) => (i === index ? { ...col, [field]: value } : col)));
+    setColumns(prev => ColOps.setColumnAlignmentByIndex(prev, index, field, value));
   }
 
   function handleColumnAlignmentChangeById(colId: string, field: 'textAlignment' | 'columnAlignment', value: PBAlignment) {
     pushSnapshot();
-    setColumns(prev => prev.map(col => col.id === colId ? { ...col, [field]: value } : col));
+    setColumns(prev => ColOps.setColumnAlignmentById(prev, colId, field, value));
+  }
+
+  function handleColumnClearAlignment(colId: string, field: 'textAlignment' | 'columnAlignment') {
+    pushSnapshot();
+    setColumns(prev => ColOps.clearColumnAlignment(prev, colId, field));
   }
 
   function handleColumnChangeById(id: string, field: 'name' | 'header' | 'maxChars' | 'mockValue', value: string) {
-    const updated = columns.map(col => col.id === id ? { ...col, [field]: value } : col);
-    const needsRecalc = field === 'header' || field === 'maxChars';
-    setColumns(needsRecalc ? recalculate(updated, config) : updated);
+    setColumns(prev => ColOps.changeColumnById(prev, id, field, value, config));
   }
 
   function handleColumnSetWidth(colId: string, newWidthPBU: number) {
     pushSnapshot();
-    setColumns(prev => {
-      const resizedIndex = prev.findIndex(col => col.id === colId);
-      const updated = prev.map((col, idx) => {
-        if (col.id === colId) return { ...col, widthMode: 'custom' as const, customWidth: newWidthPBU };
-        if (idx > resizedIndex) return { ...col, customX: undefined };
-        return col;
-      });
-      return recalculate(updated, config);
-    });
+    setColumns(prev => ColOps.setColumnWidth(prev, colId, newWidthPBU, config));
   }
 
   function handleReorder(newColumns: Column[]) {
-    setColumns(recalculate(newColumns, config));
+    setColumns(ColOps.reorderColumns(newColumns, config));
   }
 
   function handleColumnAddHeader(colId: string) {
     pushSnapshot();
-    setColumns(prev => prev.map(col => col.id === colId ? { ...col, hasHeader: undefined } : col));
+    setColumns(prev => ColOps.addColumnHeader(prev, colId));
   }
 
   function handleColumnRemoveHeader(colId: string) {
     pushSnapshot();
-    setColumns(prev => prev.map(col => {
-      if (col.id !== colId) return col;
-      return {
-        ...col,
-        hasHeader: false,
-        headerCustomX: undefined,
-        headerCustomY: undefined,
-        headerCustomWidth: undefined,
-        headerCustomHeight: undefined,
-      };
-    }));
+    setColumns(prev => ColOps.removeColumnHeader(prev, colId));
   }
 
   function handleColumnDelete(colId: string) {
     pushSnapshot();
-    setGroups(prev =>
-      prev
-        .map(g => ({ ...g, columnIds: g.columnIds.filter(id => id !== colId) }))
-        .filter(g => g.columnIds.length > 0),
-    );
-    setColumns(prev => recalculate(prev.filter(c => c.id !== colId), config));
+    const { columns: newCols, groups: newGrps } = ColOps.deleteColumn(columns, groups, colId, config);
+    setColumns(newCols);
+    setGroups(newGrps);
   }
 
   // --- Geometria de Coluna (Preview + Designer) ---
@@ -245,133 +205,57 @@ export function useDataWindowState(config: CalculatorConfig) {
   }
 
   function handleColumnWidthChange(colId: string, newWidthPBU: number) {
-    setColumns(prev => {
-      const resizedIndex = prev.findIndex(col => col.id === colId);
-      const updated = prev.map((col, idx) => {
-        if (col.id === colId) return { ...col, widthMode: 'custom' as const, customWidth: newWidthPBU };
-        if (idx > resizedIndex) return { ...col, customX: undefined };
-        return col;
-      });
-      return recalculate(updated, config);
-    });
+    setColumns(prev => ColOps.changeColumnWidth(prev, colId, newWidthPBU, config));
   }
 
   function handleRecalculateX() {
     pushSnapshot();
-    setColumns(recalculate(recalculateXPositions(columns), config));
+    setColumns(prev => ColOps.recalculateColumnX(prev, config));
   }
 
   function handleColumnResetToAuto(colId: string) {
     pushSnapshot();
-    setColumns(prev => {
-      const updated = prev.map(col =>
-        col.id === colId ? { ...col, widthMode: 'auto' as const, customWidth: undefined } : col,
-      );
-      return recalculate(updated, config);
-    });
+    setColumns(prev => ColOps.resetColumnToAuto(prev, colId, config));
   }
 
-  // Snapshot + trava posições auto antes de qualquer drag no Designer
   function handleObjectMoveStart() {
     setUndoStack(prev => [...prev, { columns, groups, texts, rows }]);
     setRedoStack([]);
-    setColumns(prev => {
-      const hasAuto = prev.some(c => c.widthMode !== 'custom' && c.x !== null && c.width !== null);
-      if (!hasAuto) return prev;
-      return prev.map(col => {
-        if (col.widthMode === 'custom') return col;
-        if (col.x === null || col.width === null) return col;
-        return { ...col, widthMode: 'custom' as const, customX: col.x, customWidth: col.width };
-      });
-    });
+    setColumns(prev => ColOps.lockAutoColumns(prev));
   }
 
   function handleColumnMove(colId: string, newX: number, newY: number) {
-    setColumns(prev => recalculate(
-      prev.map(col => {
-        if (col.id !== colId) return col;
-        return {
-          ...col,
-          widthMode: 'custom' as const,
-          customX: Math.max(0, newX),
-          customWidth: col.customWidth ?? col.width ?? undefined,
-          customY: Math.max(0, newY),
-          ...(col.hasHeader !== false ? { headerCustomX: Math.max(0, newX) } : {}),
-        };
-      }),
-      config,
-    ));
+    setColumns(prev => ColOps.moveColumn(prev, colId, newX, newY, config));
   }
 
   function handleColumnHeaderMove(colId: string, newX: number, newY: number) {
-    setColumns(prev => recalculate(
-      prev.map(col => {
-        if (col.id !== colId) return col;
-        if (col.hasHeader === false) {
-          return { ...col, headerCustomX: Math.max(0, newX), headerCustomY: Math.max(0, newY) };
-        }
-        return {
-          ...col,
-          headerCustomX: Math.max(0, newX),
-          headerCustomY: Math.max(0, newY),
-          widthMode: 'custom' as const,
-          customX: Math.max(0, newX),
-          customWidth: col.customWidth ?? col.width ?? undefined,
-        };
-      }),
-      config,
-    ));
+    setColumns(prev => ColOps.moveColumnHeader(prev, colId, newX, newY, config));
   }
 
   function handleColumnHeaderResizeW(colId: string, newW: number) {
-    setColumns(prev => prev.map(col =>
-      col.id === colId ? { ...col, headerCustomWidth: Math.max(47, newW) } : col,
-    ));
+    setColumns(prev => ColOps.resizeColumnHeaderW(prev, colId, newW));
   }
 
   function handleColumnHeaderResizeH(colId: string, newH: number) {
-    setColumns(prev => prev.map(col =>
-      col.id === colId ? { ...col, headerCustomHeight: Math.max(16, newH) } : col,
-    ));
+    setColumns(prev => ColOps.resizeColumnHeaderH(prev, colId, newH));
   }
 
   function handleDesignerColumnResizeW(colId: string, newW: number) {
-    setColumns(prev => recalculate(
-      prev.map(col => col.id === colId
-        ? { ...col, widthMode: 'custom' as const, customWidth: Math.max(DW_MIN_COLUMN_WIDTH, newW) }
-        : col),
-      config,
-    ));
+    setColumns(prev => ColOps.resizeDesignerColumnW(prev, colId, newW, config));
   }
 
   function handleColumnResizeH(colId: string, newH: number) {
-    setColumns(prev => prev.map(col =>
-      col.id === colId ? { ...col, customHeight: Math.max(16, newH) } : col,
-    ));
+    setColumns(prev => ColOps.resizeColumnH(prev, colId, newH));
   }
 
   function handleColumnSetXY(colId: string, newX: number, newY: number) {
     pushSnapshot();
-    setColumns(prev => recalculate(
-      prev.map(col => {
-        if (col.id !== colId) return col;
-        return {
-          ...col,
-          widthMode: 'custom' as const,
-          customX: Math.max(0, newX),
-          customY: Math.max(0, newY),
-          customWidth: col.customWidth ?? col.width ?? undefined,
-        };
-      }),
-      config,
-    ));
+    setColumns(prev => ColOps.setColumnXY(prev, colId, newX, newY, config));
   }
 
   function handleColumnSetHeight(colId: string, newH: number) {
     pushSnapshot();
-    setColumns(prev => prev.map(col =>
-      col.id === colId ? { ...col, customHeight: Math.max(16, newH) } : col,
-    ));
+    setColumns(prev => ColOps.setColumnHeight(prev, colId, newH));
   }
 
   function handleColumnSetHeaderGeometry(colId: string, changes: {
@@ -381,194 +265,122 @@ export function useDataWindowState(config: CalculatorConfig) {
     headerCustomHeight?: number;
   }) {
     pushSnapshot();
-    setColumns(prev => prev.map(col =>
-      col.id === colId ? { ...col, ...changes } : col,
-    ));
+    setColumns(prev => ColOps.setColumnHeaderGeometry(prev, colId, changes));
   }
 
   // --- Operações de Grupo ---
 
   function handleGroupCreate(title: string, columnIds: string[], alignment: PBAlignment) {
     pushSnapshot();
-    const newGroup: ColumnGroup = { id: crypto.randomUUID(), title, columnIds, alignment };
-    setGroups(prev => [...prev, newGroup]);
+    setGroups(prev => GrpOps.createGroup(prev, title, columnIds, alignment));
   }
 
   function handleGroupUpdate(id: string, changes: Partial<Pick<ColumnGroup, 'title' | 'columnIds' | 'alignment'>>) {
     pushSnapshot();
-    setGroups(prev => prev.map(g => g.id === id ? { ...g, ...changes } : g));
+    setGroups(prev => GrpOps.updateGroup(prev, id, changes));
   }
 
   function handleGroupDelete(id: string) {
     pushSnapshot();
-    setGroups(prev => prev.filter(g => g.id !== id));
+    setGroups(prev => GrpOps.deleteGroup(prev, id));
   }
 
   function handleGroupMove(groupId: string, newX: number, newY: number) {
-    setGroups(prev => prev.map(g =>
-      g.id === groupId ? { ...g, customX: Math.max(0, newX), customY: Math.max(0, newY) } : g,
-    ));
+    setGroups(prev => GrpOps.moveGroup(prev, groupId, newX, newY));
   }
 
   function handleGroupResizeW(groupId: string, newW: number) {
-    setGroups(prev => prev.map(g =>
-      g.id === groupId ? { ...g, customWidth: Math.max(47, newW) } : g,
-    ));
+    setGroups(prev => GrpOps.resizeGroupW(prev, groupId, newW));
   }
 
   function handleGroupResizeH(groupId: string, newH: number) {
-    setGroups(prev => prev.map(g =>
-      g.id === groupId ? { ...g, customHeight: Math.max(16, newH) } : g,
-    ));
+    setGroups(prev => GrpOps.resizeGroupH(prev, groupId, newH));
   }
 
   function handleGroupSetGeometry(groupId: string, changes: { customX?: number; customY?: number; customWidth?: number; customHeight?: number }) {
     pushSnapshot();
-    setGroups(prev => prev.map(g =>
-      g.id === groupId ? { ...g, ...changes } : g,
-    ));
+    setGroups(prev => GrpOps.setGroupGeometry(prev, groupId, changes));
   }
 
   // --- Operações de DWText ---
 
   function handleAddText(band: 'header' | 'detail') {
     pushSnapshot();
-    const headerTexts = texts.filter(t => t.band === 'header');
-    const detailTexts = texts.filter(t => t.band === 'detail');
-    const hasGroups = groups.length > 0;
-
-    let nextY = DW_OBJ_Y;
-    if (band === 'header') {
-      for (const t of headerTexts) nextY = Math.max(nextY, t.y + t.height + 8);
-      for (const g of groups) {
-        const gy = g.customY ?? DW_OBJ_Y;
-        const gh = g.customHeight ?? DW_OBJ_HEIGHT;
-        nextY = Math.max(nextY, gy + gh + 8);
-      }
-      for (const col of columns.filter(c => c.x !== null)) {
-        const hy = col.headerCustomY ?? (hasGroups ? DW_HEADER_Y_WITH_GROUP : DW_OBJ_Y);
-        const hh = col.headerCustomHeight ?? DW_OBJ_HEIGHT;
-        nextY = Math.max(nextY, hy + hh + 8);
-      }
-    } else {
-      for (const t of detailTexts) nextY = Math.max(nextY, t.y + t.height + 8);
-      for (const col of columns.filter(c => c.x !== null)) {
-        const cy = col.customY ?? DW_OBJ_Y;
-        const ch = col.customHeight ?? DW_OBJ_HEIGHT;
-        nextY = Math.max(nextY, cy + ch + 8);
-      }
-    }
-
-    const n = texts.length + 1;
-    const newText: DWText = {
-      id: crypto.randomUUID(),
-      name: `st_texto_${n}_t`,
-      text: `Texto ${n}`,
-      band,
-      x: 73,
-      y: nextY,
-      width: 300,
-      height: DW_OBJ_HEIGHT,
-      alignment: 0,
-    };
-    setTexts(prev => [...prev, newText]);
+    setTexts(prev => TxtOps.addText(prev, groups, columns, band));
   }
 
   function handleTextMove(textId: string, newX: number, newY: number) {
-    setTexts(prev => prev.map(t =>
-      t.id === textId ? { ...t, x: Math.max(0, newX), y: Math.max(0, newY) } : t,
-    ));
+    setTexts(prev => TxtOps.moveText(prev, textId, newX, newY));
   }
 
   function handleTextResizeW(textId: string, newW: number) {
-    setTexts(prev => prev.map(t =>
-      t.id === textId ? { ...t, width: Math.max(47, newW) } : t,
-    ));
+    setTexts(prev => TxtOps.resizeTextW(prev, textId, newW));
   }
 
   function handleTextResizeH(textId: string, newH: number) {
-    setTexts(prev => prev.map(t =>
-      t.id === textId ? { ...t, height: Math.max(16, newH) } : t,
-    ));
+    setTexts(prev => TxtOps.resizeTextH(prev, textId, newH));
   }
 
   function handleTextSetGeometry(textId: string, changes: Partial<Pick<DWText, 'x' | 'y' | 'width' | 'height'>>) {
     pushSnapshot();
-    setTexts(prev => prev.map(t =>
-      t.id === textId ? { ...t, ...changes } : t,
-    ));
+    setTexts(prev => TxtOps.setTextGeometry(prev, textId, changes));
   }
 
   function handleTextDelete(textId: string) {
     pushSnapshot();
-    setTexts(prev => prev.filter(t => t.id !== textId));
+    setTexts(prev => TxtOps.deleteText(prev, textId));
   }
 
   function handleTextChange(textId: string, field: 'text' | 'name', value: string) {
-    setTexts(prev => prev.map(t =>
-      t.id === textId ? { ...t, [field]: value } : t,
-    ));
+    setTexts(prev => TxtOps.changeText(prev, textId, field, value));
   }
 
   function handleTextAlignmentChange(textId: string, value: PBAlignment) {
     pushSnapshot();
-    setTexts(prev => prev.map(t =>
-      t.id === textId ? { ...t, alignment: value } : t,
-    ));
+    setTexts(prev => TxtOps.setTextAlignment(prev, textId, value));
   }
 
   // --- Operações de DesignerRow ---
 
   function handleAddRow(band: 'header' | 'detail') {
     pushSnapshot();
-    const bandRows = rows.filter(r => r.band === band);
-    let nextY = DW_OBJ_Y;
-    if (bandRows.length > 0) {
-      const lastRow = bandRows.reduce((max, r) => (r.y + r.height > max.y + max.height ? r : max));
-      nextY = lastRow.y + lastRow.height + 8;
-    }
-    const newRow: DesignerRow = { id: crypto.randomUUID(), band, y: nextY, height: DW_OBJ_HEIGHT + 16 };
-    setRows(prev => [...prev, newRow]);
+    setRows(prev => RowOps.addRow(prev, band));
   }
 
   function handleRowMove(rowId: string, newY: number) {
-    setRows(prev => prev.map(r => r.id === rowId ? { ...r, y: Math.max(0, newY) } : r));
+    setRows(prev => RowOps.moveRow(prev, rowId, newY));
   }
 
   function handleRowResizeH(rowId: string, newH: number) {
-    setRows(prev => prev.map(r => r.id === rowId ? { ...r, height: Math.max(16, newH) } : r));
+    setRows(prev => RowOps.resizeRowH(prev, rowId, newH));
   }
 
   function handleRowUpdate(rowId: string, changes: { y?: number; height?: number }) {
     pushSnapshot();
-    setRows(prev => prev.map(r => r.id === rowId ? { ...r, ...changes } : r));
+    setRows(prev => RowOps.updateRow(prev, rowId, changes));
   }
 
   function handleRowDelete(rowId: string) {
     pushSnapshot();
-    setRows(prev => prev.filter(r => r.id !== rowId));
-    setColumns(prev => prev.map(col => {
-      const c = { ...col };
-      if (c.detailRowId === rowId) delete c.detailRowId;
-      if (c.headerRowId === rowId) delete c.headerRowId;
-      return c;
-    }));
-    setTexts(prev => prev.map(t => t.rowId === rowId ? { ...t, rowId: undefined } : t));
+    const result = RowOps.deleteRow(rows, columns, texts, rowId);
+    setRows(result.rows);
+    setColumns(result.columns);
+    setTexts(result.texts);
   }
 
   function handleColumnSetDetailRow(colId: string, rowId: string | undefined) {
     pushSnapshot();
-    setColumns(prev => prev.map(col => col.id === colId ? { ...col, detailRowId: rowId } : col));
+    setColumns(prev => ColOps.setColumnDetailRow(prev, colId, rowId));
   }
 
   function handleColumnSetHeaderRow(colId: string, rowId: string | undefined) {
     pushSnapshot();
-    setColumns(prev => prev.map(col => col.id === colId ? { ...col, headerRowId: rowId } : col));
+    setColumns(prev => ColOps.setColumnHeaderRow(prev, colId, rowId));
   }
 
   function handleTextSetRow(textId: string, rowId: string | undefined) {
     pushSnapshot();
-    setTexts(prev => prev.map(t => t.id === textId ? { ...t, rowId } : t));
+    setTexts(prev => TxtOps.setTextRow(prev, textId, rowId));
   }
 
   return {
@@ -602,6 +414,7 @@ export function useDataWindowState(config: CalculatorConfig) {
     handleDuplicateColumn,
     handleColumnAlignmentChange,
     handleColumnAlignmentChangeById,
+    handleColumnClearAlignment,
     handleColumnChangeById,
     handleColumnSetWidth,
     handleReorder,

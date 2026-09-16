@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "columns": [
+    { "name": "col_id", "header": "ID", "maxChars": "10", "customY": 8, "customHeight": 64 },
+    { "name": "col_nome", "header": "Nome", "maxChars": "30", "hasHeader": false },
+    { "name": "col_cpf", "header": "CPF", "maxChars": "14", "headerCustomX": 150, "headerCustomWidth": 200 }
+  ]
+}

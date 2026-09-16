@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "columns": [
+    { "name": "col_id", "header": "ID", "maxChars": "10" },
+    { "name": "col_nome", "header": "Nome", "maxChars": "30" },
+    { "name": "col_cpf", "header": "CPF", "maxChars": "14" }
+  ],
+  "groups": [
+    { "id": "grp-001", "title": "Dados Pessoais", "columnIds": ["col_nome", "col_cpf"] }
+  ]
+}

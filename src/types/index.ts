@@ -110,6 +110,15 @@ export interface ImportResult {
   summary: ImportSummary;
 }
 
+/**
+ * Rastreamento de remapeamento de ID usado durante importação/migração.
+ * sourceId ausente indica que a fonte não tinha identificador; targetId é sempre um UUID novo.
+ */
+export type IdRemap = {
+  sourceId?: string;
+  targetId: string;
+};
+
 export interface ProjectFile {
   version: 1 | 2 | 3 | 4 | 5;
   columns: {
@@ -159,3 +168,104 @@ export interface ProjectFile {
     height: number;
   }[];
 }
+
+// ─── Document Model v1 (schemaVersion = 6) ────────────────────────────────
+
+/** Vínculo slim ao padrão. Ambos os campos obrigatórios quando o binding existe. */
+export type StandardBinding = {
+  standardId: string;
+  standardVersion: number;
+};
+
+/** Overrides por propriedade. Genérico agora; evolui para mapeamento tipado. */
+export type PropertyOverrides = Record<string, unknown>;
+
+/** Proveniência do documento. Não afeta geração de código PB. */
+export type DocumentMetadata = {
+  createdAt?: string;
+  source?: 'designer' | 'import';
+  sourceFormat?: 'srd' | 'pb';
+  sourceVersion?: string;
+};
+
+/** Propriedades globais do canvas da DataWindow (PBU). */
+export type CanvasConfig = {
+  width?: number;
+  height?: number;
+};
+
+/** Column com suporte a standard/overrides. Superset retrocompatível de Column. */
+export type ColumnObject = Column & {
+  band?: 'detail';
+  standard?: StandardBinding;
+  overrides?: PropertyOverrides;
+};
+
+/** DWText com suporte a standard/overrides. Superset retrocompatível de DWText. */
+export type TextObject = DWText & {
+  standard?: StandardBinding;
+  overrides?: PropertyOverrides;
+};
+
+/** ColumnGroup com suporte a standard/overrides. Superset retrocompatível de ColumnGroup. */
+export type GroupObject = ColumnGroup & {
+  standard?: StandardBinding;
+  overrides?: PropertyOverrides;
+};
+
+/** Definição de estilo reutilizável. */
+export type StyleDefinition = {
+  id: string;
+  version: number;
+  properties: Record<string, unknown>;
+};
+
+/** Fonte configurável de padrões (defaults, constraints, naming rules). */
+export type StandardDefinition = {
+  id: string;
+  version: number;
+  name: string;
+  category: 'column' | 'text' | 'style' | 'group' | 'row';
+  enabled: boolean;
+  defaults: Record<string, unknown>;
+  constraints?: Record<string, unknown>;
+  namingRules?: { prefix?: string; suffix?: string; regex?: string };
+  mock?: { fixedValue?: string; generator?: string };
+};
+
+/** Conjunto pré-configurado de objetos para reuso em escala. */
+export type TemplateDefinition = {
+  id: string;
+  version: number;
+  items: Array<Partial<ColumnObject> | Partial<TextObject> | Partial<GroupObject>>;
+  layoutRules?: Record<string, unknown>;
+};
+
+export type ValidationIssueSeverity = 'error' | 'warning' | 'info';
+
+/** Resultado do motor de validação para um objeto específico. */
+export type ValidationIssue = {
+  id: string;
+  severity: ValidationIssueSeverity;
+  code: string;
+  objectId?: string;
+  message: string;
+  fixHint?: string;
+};
+
+/**
+ * Documento canônico de uma DataWindow. schemaVersion começa em 6 —
+ * continuação da sequência de project-io.ts (versões 1–5).
+ * Standards pertencem a cada objeto, nunca a um array global no documento.
+ *
+ * effectiveProperty = override ?? standardDefault ?? systemDefault
+ */
+export type DataWindowDocument = {
+  schemaVersion: number;
+  metadata: DocumentMetadata;
+  canvas: CanvasConfig;
+  rows: DesignerRow[];
+  columns: ColumnObject[];
+  texts: TextObject[];
+  groups: GroupObject[];
+};

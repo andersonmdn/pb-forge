@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "standards": [
+    {
+      "id": "currency-brl",
+      "version": 1,
+      "name": "Valor monetário (BRL)",
+      "category": "column",
+      "enabled": true,
+      "defaults": {
+        "header.alignment": 1,
+        "detail.alignment": 1,
+        "maxChars": 15,
+        "widthMode": "auto"
+      },
+      "mock": { "fixedValue": "1.234,56" },
+      "namingRules": { "prefix": "vl_" }
+    },
+    {
+      "id": "date-br",
+      "version": 1,
+      "name": "Data (DD/MM/AAAA)",
+      "category": "column",
+      "enabled": true,
+      "defaults": {
+        "header.alignment": 2,
+        "detail.alignment": 2,
+        "maxChars": 10,
+        "widthMode": "auto"
+      },
+      "mock": { "fixedValue": "01/01/2024" },
+      "namingRules": { "prefix": "dt_" }
+    },
+    {
+      "id": "text-label",
+      "version": 1,
+      "name": "Rótulo de texto",
+      "category": "text",
+      "enabled": true,
+      "defaults": {
+        "alignment": 0
+      }
+    }
+  ]
+}

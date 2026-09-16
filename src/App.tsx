@@ -102,6 +102,7 @@ export default function App() {
           onImport={handleImport}
           onColumnChangeById={dw.handleColumnChangeById}
           onColumnAlignmentChange={dw.handleColumnAlignmentChangeById}
+          onColumnClearAlignment={dw.handleColumnClearAlignment}
           onColumnResetToAuto={dw.handleColumnResetToAuto}
           onColumnSetWidth={dw.handleColumnSetWidth}
           onReorder={dw.handleReorder}

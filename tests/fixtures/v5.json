@@ -1,0 +1,33 @@
+{
+  "version": 5,
+  "columns": [
+    { "name": "col_id", "header": "ID", "maxChars": "10", "widthMode": "custom", "customWidth": 470, "customX": 73 },
+    { "name": "col_nome", "header": "Nome", "maxChars": "30" },
+    { "name": "col_cpf", "header": "CPF", "maxChars": "14", "hasHeader": false }
+  ],
+  "groups": [
+    {
+      "id": "grp-001",
+      "title": "Dados Pessoais",
+      "columnIds": ["col_nome", "col_cpf"],
+      "alignment": 2
+    }
+  ],
+  "texts": [
+    {
+      "id": "txt-001",
+      "name": "st_titulo",
+      "text": "Relatório de Clientes",
+      "band": "header",
+      "x": 73,
+      "y": 8,
+      "width": 600,
+      "height": 64,
+      "alignment": 2
+    }
+  ],
+  "rows": [
+    { "id": "row-001", "band": "header", "y": 8, "height": 64 },
+    { "id": "row-002", "band": "detail", "y": 8, "height": 64 }
+  ]
+}
